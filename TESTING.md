@@ -2,7 +2,26 @@
 
 Ngày kiểm thử: 09–10/12/2026. Môi trường: Linux, Node.js 22, Chrome (điều khiển tự động), PostgreSQL 16 (local). Máy chủ và client giả lập chạy trên **cùng một máy**, nên số đo độ trễ không phản ánh mạng thật.
 
-## 0f. Sửa theo kết quả kiểm thử thực tế của Claude extension (11/12/2026, lần kiểm thử mới nhất)
+## 0g. Kiểm thử lại bản deploy lần 2 (11/12/2026, lần kiểm thử mới nhất)
+
+Claude extension chơi lại trên Render (phòng 558187, 30 bot). Các lỗi ở mục 0f đã được xác nhận là hết: nút host bấm được khi tạm dừng, phím `A`/`D` không chọn đáp án, màn trả lời sai hiện đủ nội dung, câu hỏi không tự bật lúc bắt đầu. Nhóm cũng đã thử trên điện thoại thật và không gặp lỗi.
+
+| Phát hiện | Xử lý |
+|---|---|
+| Thẻ mới đôi khi mọc ngay dưới chân người chơi, mở câu hỏi người chơi không chọn | Máy chủ thử tối đa 12 đường đi cho mỗi thẻ mới, giữ đường đầu tiên mà thẻ cách mọi người chơi đang online ít nhất 260 đơn vị từ lúc mọc tới 0,6 giây sau khi thẻ hiện rõ (nếu không có thì lấy đường xa nhất). Có unit test. |
+| Tên dài bị cắt "…" trên bục vinh danh; dấu tiếng Việt chồng tầng có thể bị xén | Giới hạn tên còn 16 ký tự (dùng chung cho client và máy chủ), có bộ đếm trong ô nhập. Tên trên bục được xuống tối đa 2 dòng cân nhau, có thêm khoảng trống phía trên cho dấu. |
+| Trang host cao 792 px trong cửa sổ 789 px | Quy tắc `flex: 1` của `.stage` ghi đè chiều cao của màn hình chơi. Đã cố định chiều cao, trừ đúng phần đệm 64 px dành cho thanh dưới. Đo lại ở 1438×789, 1366×650, 1280×720, 1920×950, 1024×600: màn hình chơi không còn tràn. |
+| Dòng đỏ "Phiên chơi cũ không còn" khi mở trang để vào phòng mới | Đổi thành ghi chú trung tính màu xám: "Ván chơi trước đã kết thúc hoặc phòng đã đóng. Nhập mã phòng mới để vào chơi." |
+| Trả lời được trong lúc tạm dừng | Giữ nguyên: nhóm không dùng chức năng tạm dừng trong buổi học. |
+| Số người online tụt giữa trận | Lệnh bot hết thời lượng. Muốn bot ở hết ván thì dùng thời lượng 420 giây. |
+
+Kiểm tra lại: unit test **33/33**, giả lập 100 người **31/31**, chạy giao diện thật ở 5 cỡ cửa sổ, màn hình tham gia trên khung điện thoại 390×844. Không có lỗi JavaScript.
+
+Cân bằng sau thay đổi (36 bot, 5 phút): gần nhất 4.133 điểm, chỉ thẻ xanh 4.111, chỉ thẻ đỏ 2.678, đứng yên 1.878 (hạng tốt nhất 26/36). Người đứng yên giảm từ khoảng 57% xuống khoảng 45% điểm của người chủ động, vì thẻ mới không còn mọc sát họ.
+
+Còn lại: ở cửa sổ thấp 650 px, nếu có nhiều người đồng hạng trên bục và tên dài hai dòng, trang bục vinh danh có thể cuộn một chút.
+
+## 0f. Sửa theo kết quả kiểm thử thực tế của Claude extension (11/12/2026)
 
 Một Claude extension đã chơi thử bản deploy thật trên Render (1 người chơi + 30 bot + máy chiếu giả lập). Các lỗi báo cáo và cách xử lý:
 
@@ -118,7 +137,7 @@ Những điểm đã xem xét và giữ nguyên (theo thiết kế):
 | Nhóm | Nội dung |
 |---|---|
 | Bộ câu hỏi | 32 câu; không trùng mã; số lựa chọn đúng dạng; mọi đáp án sai có lý do sai; đủ ba mức độ khó |
-| Tên người chơi | Loại ký tự vô hình, giới hạn 24 ký tự, không trùng tên |
+| Tên người chơi | Loại ký tự vô hình, giới hạn 16 ký tự, không trùng tên |
 | Xếp hạng | Điểm → số câu đúng → đạt điểm sớm hơn; đồng hạng kiểu 1, 1, 3 |
 | Luồng chơi | Phòng chờ cho đi lại nhưng không có thẻ; đếm ngược 3 giây rồi mới chơi |
 | Di chuyển | Giới hạn tốc độ (chống dịch chuyển tức thời), giữ trong bản đồ, bỏ qua dữ liệu không hợp lệ |

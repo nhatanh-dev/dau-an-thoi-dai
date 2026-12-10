@@ -81,7 +81,7 @@ async function main() {
   const bots: Bot[] = await Promise.all(
     Array.from({ length: N }, async (_, i) => {
       const s = await connect();
-      const name = `SV ${String(i + 1).padStart(3, '0')} Đặng Thị Ánh`.slice(0, 24);
+      const name = `SV ${String(i + 1).padStart(3, '0')} Đặng Ánh`;
       const b: Bot = { i, name, s, token: '', id: '', x: 0, y: 0, busy: false, gained: 0, grabs: 0, grabLat: [], stunUntilG: 0, paused: false };
       s.on('me', (m: MeState) => {
         if (!b.me) {
@@ -313,7 +313,7 @@ async function main() {
   const csvRes = await fetch(`${URL}/api/rooms/${code}/results.csv?token=${encodeURIComponent(hostToken)}`);
   const csv = await csvRes.text();
   check('CSV export with host token', csvRes.ok && csv.split('\r\n').length === N + 1, `${csv.split('\r\n').length - 1} rows`);
-  check('CSV keeps Vietnamese text', csv.includes('Đặng Thị'));
+  check('CSV keeps Vietnamese text', csv.includes('Đặng Ánh'));
   check('CSV without token forbidden', (await fetch(`${URL}/api/rooms/${code}/results.csv?token=nope`)).status === 403);
 
   const lat = bots.flatMap((b) => b.grabLat).sort((a, b) => a - b);

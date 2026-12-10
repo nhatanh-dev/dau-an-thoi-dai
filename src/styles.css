@@ -1077,12 +1077,13 @@ h4 {
   font-family: var(--serif);
   font-weight: 900;
   font-size: clamp(1.3rem, 2.6vw, 2.5rem);
-  /* long names shrink to an ellipsis instead of wrapping into the score line */
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  /* names are capped at 16 characters: a long one breaks into two balanced lines (a single long word may break anywhere) */
   max-width: 100%;
-  line-height: 1.25;
+  line-height: 1.18;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  /* room for stacked Vietnamese diacritics (Ỗ, ẫ) */
+  padding-block: 0.12em 0.04em;
 }
 .pod-1 .pod-name {
   font-size: clamp(1.6rem, 3.4vw, 3.2rem);
@@ -1908,8 +1909,15 @@ body.is-player {
   grid-template-rows: minmax(0, 1fr);
   gap: 1rem;
   padding: 1rem 1.4vw 0.6rem;
-  height: calc(100vh - 60px);
-  height: calc(100dvh - 60px);
+  /* .stage reserves 64px under the content for the fixed host bar */
+  height: calc(100vh - 64px);
+  height: calc(100dvh - 64px);
+  min-height: 0;
+}
+/* `.stage > :first-child { flex: 1 }` uses a 0% basis, which an auto-height column resolves to the
+   content height; keep the explicit height instead so the sidebar cannot push the page past the window */
+.page.stage > .play-stage {
+  flex: none;
 }
 .map-frame.big {
   aspect-ratio: auto;
@@ -2609,4 +2617,20 @@ kbd {
   .podium-page {
     gap: 0.6rem;
   }
+}
+
+.join-form .name-count {
+  float: right;
+  font-weight: 400;
+}
+.join-form .name-count.over {
+  color: var(--red);
+  font-weight: 700;
+}
+.notice-note {
+  margin: 0;
+  padding: 0.5rem 0.7rem;
+  border-left: 3px solid var(--muted);
+  background: rgba(0, 0, 0, 0.04);
+  font-size: 0.9rem;
 }

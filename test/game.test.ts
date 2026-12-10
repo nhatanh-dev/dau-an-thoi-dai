@@ -67,7 +67,7 @@ test('question bank is well-formed and covers all three tiers', () => {
 test('names are sanitised and unique per room', () => {
   assert.equal(cleanName('  Nguyễn   Văn​ A  '), 'Nguyễn Văn A');
   assert.throws(() => cleanName('   '), GameError);
-  assert.throws(() => cleanName('x'.repeat(25)), GameError);
+  assert.throws(() => cleanName('x'.repeat(17)), GameError);
   const r = new Room('1', T0);
   r.join('Minh', T0);
   assert.throws(() => r.join('minh', T0), /đã có người dùng/);
@@ -597,4 +597,25 @@ test('breathing room after a WRONG answer starts when the 3 s stun ends', () => 
   assert.equal(flagAt(t + 600) & 2, 2);
   assert.equal(flagAt(t + 500 + RULES.stunMs + 200) & 64, 64);
   assert.equal(flagAt(t + 500 + RULES.stunMs + RULES.graceAfterAnswerMs + 200) & 64, 0);
+});
+
+test('new cards do not appear on top of an online player', () => {
+  const { r, ps, t } = playing(4);
+  const g = r.gameTime(t);
+  ps.forEach((p, i) => {
+    p.x = 300 + i * 400;
+    p.y = 300 + (i % 2) * 300;
+  });
+  r.orbs.clear();
+  r.pendingSpawns = [];
+  r.topUpOrbs(g, true);
+  assert.ok(r.orbs.size >= 8);
+  let tooClose = 0;
+  for (const o of r.orbs.values()) {
+    for (const dt of [0, ORB_ARM_MS]) {
+      const c = orbPos(o, g + dt);
+      if (ps.some((p) => Math.hypot(c.x - p.x, c.y - p.y) < 150)) tooClose++;
+    }
+  }
+  assert.equal(tooClose, 0, 'no fresh card within 150 units of a player while it fades in');
 });

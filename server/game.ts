@@ -17,7 +17,7 @@ import type {
   RosterEntry,
   Snapshot,
 } from '../shared/types.js';
-import { RULES, TIER_OF, TIER_POINTS } from '../shared/types.js';
+import { NAME_MAX, RULES, TIER_OF, TIER_POINTS } from '../shared/types.js';
 import {
   AVATARS,
   HAZARD,
@@ -38,7 +38,8 @@ import {
 import { QUESTIONS, QUESTION_MAP } from './questions.js';
 
 export const MAX_PLAYERS = 200;
-export const NAME_MAX = 24;
+export { NAME_MAX };
+const SPAWN_CLEARANCE = 260;
 const ANSWER_GRACE_MS = 600;
 const GRAB_TOLERANCE = 34;
 const RESPAWN_DELAY_MS = 1200;
@@ -669,8 +670,30 @@ export class Room {
     }
   }
 
+  /**
+   * A new card must not appear on top of someone: while it fades in it is hard to see, so when it
+   * arms it would open a question the player never chose. Try a few paths and keep the first one that
+   * stays clear of every online player until shortly after it arms (else the clearest one found).
+   */
   private spawn(tier: Tier, g: number) {
-    const o = makeOrb(this.nextOrbId++, tier, g, this.world);
+    const id = this.nextOrbId++;
+    const players = [...this.players.values()].filter((p) => !p.kicked && p.online > 0);
+    let best = makeOrb(id, tier, g, this.world);
+    let bestGap = -Infinity;
+    for (let i = 0; i < 12 && players.length; i++) {
+      const cand = i === 0 ? best : makeOrb(id, tier, g, this.world);
+      let gap = Infinity;
+      for (const dt of [0, ORB_ARM_MS / 2, ORB_ARM_MS, ORB_ARM_MS + 600]) {
+        const c = orbPos(cand, g + dt);
+        for (const p of players) gap = Math.min(gap, Math.hypot(c.x - p.x, c.y - p.y));
+      }
+      if (gap > bestGap) {
+        best = cand;
+        bestGap = gap;
+      }
+      if (gap >= SPAWN_CLEARANCE) break;
+    }
+    const o = best;
     this.orbs.set(o.id, o);
     this.orbsDirty = true;
   }

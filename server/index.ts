@@ -205,7 +205,7 @@ io.on('connection', (socket) => {
     const room = typeof payload.code === 'string' ? rooms.get(payload.code) : undefined;
     const p = room?.byToken(payload.token);
     if (!room || !p) {
-      ack({ ok: false, error: 'Phiên chơi cũ không còn. Hãy tham gia lại.' });
+      ack({ ok: false, error: 'Ván chơi trước đã kết thúc hoặc phòng đã đóng. Nhập mã phòng mới để vào chơi.' });
       return;
     }
     ack({ ok: true, playerId: p.id, name: p.name });

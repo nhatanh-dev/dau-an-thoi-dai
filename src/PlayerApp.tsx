@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { AskPayload, MeState, ResultPayload } from '../shared/types';
-import { RULES } from '../shared/types';
+import { NAME_MAX as NAME_LIMIT, RULES } from '../shared/types';
 import { AVATARS, HAZARD, ORB_ARM_MS, ORB_R, PLAYER_COLORS, PLAYER_R, PLAYER_SPEED, clampToWorld, orbPos } from '../shared/arena';
 import { call, fmtClock, load, save, sfx, socket, OPTION_LETTERS, TIER_COLOR, TIER_LABEL, TYPE_LABEL } from './lib';
 import { ConnectionBanner, Masthead, MuteButton, StampMark } from './components';
@@ -103,6 +103,7 @@ function JoinScreen({ initialCode, notice, onJoined }: { initialCode: string; no
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [guide, setGuide] = useState(false);
+  const nameLen = name.normalize('NFC').replace(/\s+/g, ' ').trim().length;
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     sfx.unlock();
@@ -125,17 +126,19 @@ function JoinScreen({ initialCode, notice, onJoined }: { initialCode: string; no
           <input inputMode="numeric" pattern="[0-9]*" maxLength={6} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))} placeholder="6 chữ số" className="mono big-input" required />
         </label>
         <label className="field">
-          <span>Tên hiển thị</span>
-          <input value={name} onChange={(e) => setName(e.target.value)} maxLength={24} placeholder="Tên trên bảng xếp hạng" required autoComplete="nickname" />
+          <span>
+            Tên hiển thị <span className={`name-count${nameLen > NAME_LIMIT ? ' over' : ''}`}>{nameLen}/{NAME_LIMIT}</span>
+          </span>
+          <input value={name} onChange={(e) => setName(e.target.value)} maxLength={NAME_LIMIT * 2} placeholder={`Tên gọi ngắn, tối đa ${NAME_LIMIT} ký tự`} required autoComplete="nickname" />
         </label>
         <div className="field">
           <span>Chọn nhân vật: {AVATARS[look.avatar]}</span>
           <AvatarPicker value={look} onChange={setLook} />
         </div>
-        <button className="btn primary big" disabled={busy || code.length !== 6 || !name.trim()}>
+        <button className="btn primary big" disabled={busy || code.length !== 6 || !name.trim() || nameLen > NAME_LIMIT}>
           {busy ? 'Đang vào…' : 'Vào phòng'}
         </button>
-        {(error || notice) && <p className="error">{error || notice}</p>}
+        {error ? <p className="error">{error}</p> : notice && <p className="notice-note">{notice}</p>}
         <p className="muted small">
           Không cần tài khoản. Chơi được trên điện thoại hoặc laptop.{' '}
           <button type="button" className="link-btn" onClick={() => setGuide(true)}>

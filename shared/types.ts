@@ -41,6 +41,9 @@ export const TIER_OF: Record<Level, 1 | 2 | 3> = { NB: 1, TH: 2, VD: 3 };
 export const TIER_POINTS = { 1: 100, 2: 200, 3: 300 } as const;
 export const TIER_NAME = { 1: 'Xanh · dễ', 2: 'Vàng · vừa', 3: 'Đỏ · khó' } as const;
 
+/** Longest display name (characters after NFC). Short enough for map labels and the podium. */
+export const NAME_MAX = 16;
+
 export const RULES = {
   roundMs: 5 * 60 * 1000,
   countdownMs: 3000,

@@ -20,6 +20,8 @@ Người chơi không cần tài khoản, không cần cài ứng dụng, không
 - **Thẻ tư liệu:** xanh = dễ (100 điểm), vàng = vừa (200 điểm), đỏ = khó (300 điểm, hiếm hơn, chạy nhanh hơn).
 - **Ai chạm trước người đó lấy thẻ.** Máy chủ rút một câu hỏi cùng độ khó mà người đó chưa gặp; hết câu cùng màu thì rút câu chưa gặp ở màu khác (điểm theo màu của câu đó). Thời gian trả lời: xanh 15 giây, vàng 20 giây, đỏ 25 giây; laptop có thể bấm phím `1`–`4` (không dùng `A`–`D`, vì đó là phím đi). Vài trăm mili giây đầu sau khi câu hỏi hiện ra, phím và chạm bị bỏ qua để không trả lời nhầm.
 - **Nghỉ một nhịp:** không lấy được thẻ trong 2 giây đầu trận, và trong 1,5 giây sau khi xong mỗi câu (với câu sai thì tính sau 3 giây đứng im). Nhân vật nhấp nháy trong lúc nghỉ. Khi nhiều thẻ chồng lên nhau, người chơi lấy thẻ **gần nhất**.
+- **Thẻ mới không mọc sát người chơi:** máy chủ chọn đường đi cho thẻ mới sao cho thẻ không đi qua người chơi đang online trong lúc thẻ còn hiện mờ.
+- **Tên hiển thị:** tối đa 16 ký tự, không trùng nhau trong một phòng. Ô nhập có bộ đếm ký tự.
 - **Sai hoặc hết giờ:** 0 điểm, đứng im 3 giây, được xem đáp án đúng, lý do sai, mốc thời gian và nguồn trang.
 - **Làm lại để ôn:** câu đã sai chỉ quay lại một lần, sau khi người chơi đã gặp hết toàn bộ câu chưa làm. Lượt làm lại **không cộng điểm và không ảnh hưởng xếp hạng**; chỉ ghi nhận "đã sửa sai".
 - **Chống lộ đáp án:** trước khi trả lời, người chơi chỉ thấy câu hỏi và các lựa chọn; mốc thời gian, nguồn và giải thích chỉ hiện sau khi trả lời.
