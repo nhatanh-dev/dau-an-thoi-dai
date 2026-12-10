@@ -18,7 +18,8 @@ Người chơi không cần tài khoản, không cần cài ứng dụng, không
 
 - **Di chuyển:** laptop dùng `W` `A` `S` `D` hoặc phím mũi tên; điện thoại chạm và kéo ngón tay ở bất kỳ đâu trên màn hình (joystick ảo).
 - **Thẻ tư liệu:** xanh = dễ (100 điểm), vàng = vừa (200 điểm), đỏ = khó (300 điểm, hiếm hơn, chạy nhanh hơn).
-- **Ai chạm trước người đó lấy thẻ.** Máy chủ rút một câu hỏi cùng độ khó mà người đó chưa gặp; hết câu cùng màu thì rút câu chưa gặp ở màu khác (điểm theo màu của câu đó). Thời gian trả lời: xanh 15 giây, vàng 20 giây, đỏ 25 giây; laptop có thể bấm phím `1`–`4`.
+- **Ai chạm trước người đó lấy thẻ.** Máy chủ rút một câu hỏi cùng độ khó mà người đó chưa gặp; hết câu cùng màu thì rút câu chưa gặp ở màu khác (điểm theo màu của câu đó). Thời gian trả lời: xanh 15 giây, vàng 20 giây, đỏ 25 giây; laptop có thể bấm phím `1`–`4` (không dùng `A`–`D`, vì đó là phím đi). Vài trăm mili giây đầu sau khi câu hỏi hiện ra, phím và chạm bị bỏ qua để không trả lời nhầm.
+- **Nghỉ một nhịp:** không lấy được thẻ trong 2 giây đầu trận, và trong 1,5 giây sau khi xong mỗi câu (với câu sai thì tính sau 3 giây đứng im). Nhân vật nhấp nháy trong lúc nghỉ. Khi nhiều thẻ chồng lên nhau, người chơi lấy thẻ **gần nhất**.
 - **Sai hoặc hết giờ:** 0 điểm, đứng im 3 giây, được xem đáp án đúng, lý do sai, mốc thời gian và nguồn trang.
 - **Làm lại để ôn:** câu đã sai chỉ quay lại một lần, sau khi người chơi đã gặp hết toàn bộ câu chưa làm. Lượt làm lại **không cộng điểm và không ảnh hưởng xếp hạng**; chỉ ghi nhận "đã sửa sai".
 - **Chống lộ đáp án:** trước khi trả lời, người chơi chỉ thấy câu hỏi và các lựa chọn; mốc thời gian, nguồn và giải thích chỉ hiện sau khi trả lời.
@@ -129,7 +130,7 @@ Khi chạy trên máy, điện thoại chỉ vào được nếu cùng mạng v�
 1. Màn hình chính `/host` → **Tạo phòng mới**. (Nút **Xem cách chơi** cho xem trước phần hướng dẫn bất cứ lúc nào.)
 2. **Phòng chờ** (giống Kahoot): QR, mã phòng, bản đồ có người chơi đi lại. Sinh viên quét QR, nhập tên, chọn nhân vật; trong lúc chờ có thể đi dạo để quen điều khiển. Trên trang tham gia cũng có nút **Cách chơi?**.
 3. Đủ người → bấm **Vào trận** (hoặc `Space`): máy chiếu và mọi điện thoại cùng hiện màn hình **Cách chơi** (chủ yếu là hình, ít chữ). Nhóm giải thích khoảng 30–45 giây. Người đến muộn vẫn vào được; nút **◂ Phòng chờ** để quay lại nếu cần.
-4. Bấm **Bắt đầu săn** (hoặc `Space`): đếm ngược 3 giây, thẻ xuất hiện, vòng chơi 5 phút bắt đầu.
+4. Bấm **Bắt đầu săn** (hoặc `Space`): đếm ngược 3 giây, thẻ xuất hiện, vòng chơi 5 phút bắt đầu. Trong lúc chơi, `Space` chỉ có tác dụng **tiếp tục** khi đang tạm dừng (muốn tạm dừng phải bấm nút, tránh chạm nhầm).
 5. Trong lúc chơi, máy chiếu hiển thị bản đồ, Top 8 đua về mốc 1945, dải tin, tỉ lệ đúng của cả lớp và chú thích vật thể. Phút 2:30 có banner *Đợt hồ sơ đỏ*; 60 giây cuối khung bản đồ chuyển sang chế độ *Cao trào*; 10 giây cuối có đếm ngược lớn.
 6. Hết giờ: bục vinh danh Top 3 (kết quả chính thức, phòng bị khóa).
 7. Bấm **Hồ sơ khó nhất** để chiếu lần lượt 3 câu cả lớp sai nhiều nhất, kèm phân bố lựa chọn, giải thích và "bẫy lịch sử". Nhóm giảng lại ở bước này. Bấm **Bục vinh danh** để quay lại.

@@ -171,7 +171,7 @@ function PlayerGame() {
   const phase = st?.phase ?? 'lobby';
   const [me, setMe] = useState<MeState | null>(() => store.me ?? null);
   const [ask, setAsk] = useState<AskPayload | null>(() => store.me?.ask ?? null);
-  const [result, setResult] = useState<(ResultPayload & { correctText?: string }) | null>(null);
+  const [result, setResult] = useState<(ResultPayload & ResultExtras) | null>(null);
   const [toast, setToast] = useState<{ text: string; tone: string } | null>(null);
   const [picking, setPicking] = useState(false);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -231,7 +231,14 @@ function PlayerGame() {
 
   const showResult = useCallback((res: ResultPayload) => {
     const a0 = askRef.current;
-    const r = { ...res, correctText: a0 && a0.token === res.token ? a0.options[res.correctOption] : undefined };
+    const mine = a0 && a0.token === res.token ? a0 : undefined;
+    const r = {
+      ...res,
+      correctText: mine?.options[res.correctOption],
+      promptText: mine?.prompt,
+      cardText: mine?.card,
+      chosenText: mine && res.chosen !== undefined ? mine.options[res.chosen] : undefined,
+    };
     askRef.current = null;
     setAsk((a) => (a && a.token === r.token ? null : a));
     if (r.correct) {
@@ -375,34 +382,42 @@ function PlayerGame() {
       }
 
       // touch detection
-      if (s.phase === 'playing' && !s.paused && canMove && !grabbing.current && !exhausted.current) {
+      if (s.phase === 'playing' && !s.paused && canMove && !grabbing.current && !exhausted.current && g >= RULES.startGraceMs && g >= m.graceUntilG) {
+        // touch the NEAREST card (several can overlap the player)
+        let target: (typeof store.orbs)[number] | undefined;
+        let best = Infinity;
         for (const o of store.orbs) {
           if (g - o.t0 < ORB_ARM_MS) continue;
           const until = blocked.current.get(o.id);
           if (until && until > now) continue;
           const op = orbPos(o, g);
-          if (Math.hypot(op.x - p.x, op.y - p.y) <= PLAYER_R + ORB_R[o.tier] + 4) {
-            grabbing.current = true;
-            call<{ ok: boolean; error?: string; ask: AskPayload }>('grab', { orbId: o.id, pos: [Math.round(p.x), Math.round(p.y)] }, 4000).then((r) => {
-              grabbing.current = false;
-              if (r.ok && r.ask) {
-                askRef.current = r.ask;
-                sfx.stamp();
-                navigator.vibrate?.(25);
-                setResult(null);
-                setAsk(r.ask);
-              } else {
-                if (r.error && /hết kho/.test(r.error)) {
-                  // nothing left to answer: stop touching cards (they stay for others)
-                  exhausted.current = true;
-                  setAllDone(true);
-                  return;
-                }
-                blocked.current.set(o.id, Date.now() + (r.error?.includes('có người lấy') ? 60_000 : 700));
-              }
-            });
-            break;
+          const gap = Math.hypot(op.x - p.x, op.y - p.y) - (PLAYER_R + ORB_R[o.tier] + 4);
+          if (gap <= 0 && gap < best) {
+            best = gap;
+            target = o;
           }
+        }
+        if (target) {
+          const o = target;
+          grabbing.current = true;
+          call<{ ok: boolean; error?: string; ask: AskPayload }>('grab', { orbId: o.id, pos: [Math.round(p.x), Math.round(p.y)] }, 4000).then((r) => {
+            grabbing.current = false;
+            if (r.ok && r.ask) {
+              askRef.current = r.ask;
+              sfx.stamp();
+              navigator.vibrate?.(25);
+              setResult(null);
+              setAsk(r.ask);
+            } else {
+              if (r.error && /hết kho/.test(r.error)) {
+                // nothing left to answer: stop touching cards (they stay for others)
+                exhausted.current = true;
+                setAllDone(true);
+                return;
+              }
+              blocked.current.set(o.id, Date.now() + (r.error?.includes('có người lấy') ? 60_000 : 700));
+            }
+          });
         }
       }
 
@@ -422,7 +437,7 @@ function PlayerGame() {
       const vh = hCss / scale;
       const cx = vw >= W.w ? W.w / 2 : Math.min(W.w - vw / 2, Math.max(vw / 2, p.x));
       const cy = vh >= W.h ? W.h / 2 : Math.min(W.h - vh / 2, Math.max(vh / 2, p.y));
-      const flags = (busy ? 1 : 0) | (stunned ? 2 : 0) | (slowed ? 8 : 0) | (blind ? 16 : 0) | (boosted ? 32 : 0);
+      const flags = (busy ? 1 : 0) | (stunned ? 2 : 0) | (playingNow && !stunned && !busy && (g < RULES.startGraceMs || g < m.graceUntilG) ? 64 : 0) | (slowed ? 8 : 0) | (blind ? 16 : 0) | (boosted ? 32 : 0);
       drawArena(ctx, wCss, hCss, { cx, cy, scale }, { selfIdx: m.idx, self: { x: p.x, y: p.y, ...vel, flags }, hideOrbs: !playingNow, blind });
       if (blind) drawInkOverlay(ctx, wCss, hCss, Math.min(1, (m.blindUntilG - g) / 600));
       const mini = miniRef.current;
@@ -560,14 +575,17 @@ function PlayerGame() {
 function AskModal({ ask, onAnswer }: { ask: AskPayload; onAnswer: (i: number) => void }) {
   const [chosen, setChosen] = useState<number | null>(null);
   const [, force] = useState(0);
+  // a key still held (or a thumb still down) when the card pops up must not answer by accident
+  const armedAt = useRef(Date.now() + 450);
   useEffect(() => {
+    armedAt.current = Date.now() + 450;
     setChosen(null);
     const id = setInterval(() => force((x) => x + 1), 100);
     return () => clearInterval(id);
   }, [ask.token]);
   const pick = useCallback(
     (i: number) => {
-      if (chosen !== null) return;
+      if (chosen !== null || Date.now() < armedAt.current) return;
       setChosen(i);
       onAnswer(i);
     },
@@ -575,9 +593,9 @@ function AskModal({ ask, onAnswer }: { ask: AskPayload; onAnswer: (i: number) =>
   );
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      const k = e.key.toLowerCase();
-      let i = '1234'.indexOf(k);
-      if (i < 0 && ask.type === 'mc') i = 'abcd'.indexOf(k);
+      // only the digit keys answer: W A S D are the movement keys and may still be held down
+      if (e.repeat) return;
+      const i = '1234'.indexOf(e.key);
       if (i >= 0 && i < ask.options.length) {
         e.preventDefault();
         pick(i);
@@ -622,7 +640,9 @@ function AskModal({ ask, onAnswer }: { ask: AskPayload; onAnswer: (i: number) =>
   );
 }
 
-function ResultPanel({ result, onClose }: { result: ResultPayload & { correctText?: string }; ask: AskPayload | null; onClose: () => void }) {
+type ResultExtras = { correctText?: string; promptText?: string; cardText?: string; chosenText?: string };
+
+function ResultPanel({ result, onClose }: { result: ResultPayload & ResultExtras; ask: AskPayload | null; onClose: () => void }) {
   const [, force] = useState(0);
   useEffect(() => {
     const id = setInterval(() => force((x) => x + 1), 200);
@@ -644,6 +664,18 @@ function ResultPanel({ result, onClose }: { result: ResultPayload & { correctTex
     <div className="modal-backdrop no-stick">
       <div className="ask-card result-card bad">
         <StampMark text={result.timeout ? 'Hết giờ' : 'Chưa đúng'} tone="red" className="pop big" />
+        {result.promptText && (
+          <p className="asked">
+            {result.cardText && <b>«{result.cardText}» · </b>}
+            {result.promptText}
+          </p>
+        )}
+        {result.chosenText && (
+          <div className="answer-line mine">
+            <span className="muted small">Bạn đã chọn</span>
+            <b>{result.chosenText}</b>
+          </div>
+        )}
         {result.correctText && (
           <div className="answer-line">
             <span className="muted small">Đáp án đúng</span>

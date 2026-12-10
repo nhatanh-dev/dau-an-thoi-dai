@@ -15,9 +15,11 @@ function playing(n = 2) {
     return p;
   });
   r.start(T0);
-  const t = T0 + RULES.countdownMs;
-  r.tick(t);
+  r.tick(T0 + RULES.countdownMs);
   assert.equal(r.phase, 'playing');
+  // `t` is just after the opening grace period, when cards can be taken
+  const t = T0 + RULES.countdownMs + RULES.startGraceMs + 10;
+  r.tick(t);
   return { r, ps, t };
 }
 
@@ -139,11 +141,14 @@ test('grab requires touching an armed card; first to touch wins', () => {
 
 test('freshly spawned cards cannot be grabbed until armed', () => {
   const { r, ps, t } = playing(1);
-  const o = [...r.orbs.values()][0];
-  const pos = orbPos(o, 0);
+  const g = r.gameTime(t);
+  const o = makeOrb(9500, 1, g, r.world); // spawns right now
+  r.orbs.set(o.id, o);
+  const pos = orbPos(o, g);
   ps[0].x = pos.x;
   ps[0].y = pos.y;
-  assert.throws(() => r.grab(ps[0].id, o.id, t + 10), /chưa xuất hiện/);
+  assert.throws(() => r.grab(ps[0].id, o.id, t), /chưa xuất hiện/);
+  assert.ok(r.grab(ps[0].id, o.id, t + ORB_ARM_MS + 50).prompt, 'armed after a moment');
 });
 
 test('ask payload never contains the answer key or explanation', () => {
@@ -246,7 +251,7 @@ test('round ends on time: locked, open questions void, review lists hardest ques
       const d = correctDisplay(r, p);
       r.answer(p.id, ask.token, k % 2 === 0 ? d : (d + 1) % ask.options.length, now + 500);
     }
-    now += 4000;
+    now += 6000; // stun 3 s + breathing room 1.5 s
     r.tick(now);
   }
   grabAny(r, ps[0], now);
@@ -355,6 +360,8 @@ test('ink puddle blinds after its fade-in; leaflets boost speed and respawn', ()
   const pd = [...r.puddles.values()][0];
   for (const other of [...r.puddles.values()].slice(1)) r.puddles.delete(other.id);
   r.boosts.clear();
+  pd.t0 = r.gameTime(t); // spawns right now
+  pd.t1 = pd.t0 + 20_000;
   p.x = pd.x;
   p.y = pd.y;
   r.tick(t + 200); // still fading in
@@ -439,7 +446,7 @@ test('retries are practice only: once, no points, no ranking effect, not in clas
   assert.equal(r.qStats[qid].attempts, 1);
   // pretend every other question was answered correctly, then the wrong one returns as a retry
   for (const q of QUESTIONS) if (q.id !== qid) p.attempts[q.id] = { correct: true, tries: 1 };
-  let now = t + 1500 + RULES.stunMs + 500;
+  let now = t + 1500 + RULES.stunMs + RULES.graceAfterAnswerMs + 500;
   const r2 = grabAny(r, p, now, tier);
   assert.equal(p.ask!.qid, qid);
   assert.equal(r2.ask.retry, true);
@@ -536,4 +543,58 @@ test('question bank after the third textbook check', () => {
     const all = [q.prompt, q.explanation, ...q.options.map((o) => `${o.text} ${o.why ?? ''}`)].join(' ');
     assert.ok(!/Trotsky|dân chủ sơ bộ/.test(all), `${q.id}: textbook spelling`);
   }
+});
+
+test('breathing room: no card in the first seconds of the round, nor right after finishing a question', () => {
+  const r = new Room('123456', T0);
+  const p = r.join('Nghỉ', T0);
+  p.online = 1;
+  r.start(T0);
+  const tStart = T0 + RULES.countdownMs;
+  r.tick(tStart);
+  // opening grace: even an armed card on top of the player cannot be taken
+  const o = makeOrb(9600, 1, -ORB_ARM_MS - 100, r.world);
+  r.orbs.set(o.id, o);
+  const pos = orbPos(o, 100);
+  p.x = pos.x;
+  p.y = pos.y;
+  assert.throws(() => r.grab(p.id, o.id, tStart + 100), /Nghỉ một nhịp/);
+  // after the opening grace the card can be taken
+  const t1 = tStart + RULES.startGraceMs + 20;
+  r.tick(t1);
+  const pos1 = orbPos(o, r.gameTime(t1));
+  p.x = pos1.x;
+  p.y = pos1.y;
+  const ask = r.grab(p.id, o.id, t1);
+  // a RIGHT answer: breathing room starts right away and lasts graceAfterAnswerMs
+  r.answer(p.id, ask.token, correctDisplay(r, p), t1 + 400);
+  assert.equal(p.stunUntilG, 0);
+  const o2 = makeOrb(9601, 1, r.gameTime(t1) - ORB_ARM_MS - 100, r.world);
+  r.orbs.set(o2.id, o2);
+  const tNear = t1 + 400 + RULES.graceAfterAnswerMs - 100;
+  const pos2 = orbPos(o2, r.gameTime(tNear));
+  p.x = pos2.x;
+  p.y = pos2.y;
+  assert.throws(() => r.grab(p.id, o2.id, tNear), /Nghỉ một nhịp/);
+  const tLater = t1 + 400 + RULES.graceAfterAnswerMs + 50;
+  const pos3 = orbPos(o2, r.gameTime(tLater));
+  p.x = pos3.x;
+  p.y = pos3.y;
+  assert.ok(r.grab(p.id, o2.id, tLater).prompt);
+});
+
+test('breathing room after a WRONG answer starts when the 3 s stun ends', () => {
+  const { r, ps, t } = playing(1);
+  const p = ps[0];
+  const { ask } = grabAny(r, p, t);
+  const wrong = (correctDisplay(r, p) + 1) % ask.options.length;
+  r.answer(p.id, ask.token, wrong, t + 500);
+  const gAns = r.gameTime(t + 500);
+  assert.equal(p.stunUntilG, gAns + RULES.stunMs);
+  assert.equal(p.graceUntilG, p.stunUntilG + RULES.graceAfterAnswerMs);
+  // the snapshot flag: 2 = frozen, then 64 = breathing room
+  const flagAt = (now: number) => r.snap(now).p[3];
+  assert.equal(flagAt(t + 600) & 2, 2);
+  assert.equal(flagAt(t + 500 + RULES.stunMs + 200) & 64, 64);
+  assert.equal(flagAt(t + 500 + RULES.stunMs + RULES.graceAfterAnswerMs + 200) & 64, 0);
 });

@@ -238,11 +238,15 @@ function HostStage({ host, session, onNewRoom }: { host: HostState; session: Hos
       if ((e.key === ' ' || e.key === 'Enter' || e.key === 'ArrowRight') && primary && !busy) {
         e.preventDefault();
         void act(primary.action, primary.extra);
+      } else if (e.key === ' ' && phase === 'playing') {
+        // Space never scrolls the projector page; it only RESUMES a paused round (pausing needs the button)
+        e.preventDefault();
+        if (store.state?.paused && !busy) void act('resume');
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [primary, busy, act]);
+  }, [primary, busy, act, phase]);
 
   const g = gameNow();
   const remaining = st?.endG !== undefined ? st.endG - g : RULES.roundMs;
@@ -427,9 +431,23 @@ function Briefing({ host }: { host: HostState }) {
 
 // ───────────── playing ─────────────
 
+/** window height that re-renders on resize: the sidebar must fit short laptop screens as well as a projector */
+function useWindowHeight() {
+  const [h, setH] = useState(window.innerHeight);
+  useEffect(() => {
+    const on = () => setH(window.innerHeight);
+    window.addEventListener('resize', on);
+    return () => window.removeEventListener('resize', on);
+  }, []);
+  return h;
+}
+
 function PlayingStage({ host, remaining }: { host: HostState; remaining: number }) {
   const st = store.state;
-  const top = host.leaderboard.slice(0, 8);
+  const winH = useWindowHeight();
+  // how many race rows fit beside the map: ~4 on a 650 px laptop window, 8 on a tall screen
+  const rows = Math.max(3, Math.min(8, Math.floor((winH - 490) / 41)));
+  const top = host.leaderboard.slice(0, rows);
   const medals = useMemo(() => new Map(host.leaderboard.filter((r) => r.rank <= 3 && r.score > 0).map((r) => [r.idx, r.rank])), [host.leaderboard]);
   const lead = Math.max(1, top[0]?.score ?? 1);
   const named = useMemo(() => new Set(host.leaderboard.slice(0, 10).map((r) => r.idx)), [host.leaderboard]);

@@ -2,7 +2,31 @@
 
 Ngày kiểm thử: 09–10/12/2026. Môi trường: Linux, Node.js 22, Chrome (điều khiển tự động), PostgreSQL 16 (local). Máy chủ và client giả lập chạy trên **cùng một máy**, nên số đo độ trễ không phản ánh mạng thật.
 
-## 0e. Áp dụng kết quả đối chiếu giáo trình lần 3 (10/12/2026, lần kiểm thử mới nhất)
+## 0f. Sửa theo kết quả kiểm thử thực tế của Claude extension (11/12/2026, lần kiểm thử mới nhất)
+
+Một Claude extension đã chơi thử bản deploy thật trên Render (1 người chơi + 30 bot + máy chiếu giả lập). Các lỗi báo cáo và cách xử lý:
+
+| # | Lỗi báo cáo | Xử lý |
+|---|---|---|
+| 1 | Sau khi bấm "Tạm dừng", các nút "Tiếp tục", "+1 phút", "Kết thúc" không bấm được (lớp phủ đè lên thanh dưới) | Lớp "TẠM DỪNG" đổi từ màn phủ kín thành thẻ nhỏ, `pointer-events: none`, nằm dưới các hộp thoại. Đã bấm bằng chuột thật ở 5 cỡ cửa sổ: cả ba nút chạy. `Space` giờ chỉ tiếp tục ván đang tạm dừng, không còn cuộn trang. |
+| 2 | Phím `A`/`D` vừa là phím đi vừa là phím chọn đáp án: chạm thẻ khi đang giữ `A`/`D` thì bị chấm sai ngay | Bỏ phím tắt `A`–`D`, chỉ còn `1`–`4`; bỏ qua phím lặp; thêm khóa nhập 450 ms sau khi câu hỏi hiện (cũng chống chạm nhầm trên điện thoại). Đã kiểm tra bằng trình duyệt: giữ `D` và bấm `A`, `D`, `B`, `C` khi câu hỏi mở, câu hỏi vẫn mở. |
+| 3 | Chữ "TẠM DỪNG" đè lên hộp kết quả | Như mục 1: lớp này nằm dưới hộp thoại. |
+| 4 | Trang host tràn dọc, dòng chú thích bị thanh dưới che | Nguyên nhân thật: hàng lưới của màn hình chơi là `auto` nên cột bên phải kéo dài theo nội dung. Đặt `minmax(0, 1fr)`, cho bảng tin co lại, số dòng bảng xếp hạng theo chiều cao cửa sổ. Phòng chờ: giảm cỡ QR, mã phòng, tiêu đề ở cửa sổ thấp (trước đó mã phòng bị thanh dưới che ở cao 650 px). Đo mức tràn (px) ở 1366×650, 1280×720, 1366×789, 1920×950: màn hình chơi 0, phòng chờ 0–11 (chỉ là phần đệm dưới), bục vinh danh 0–5; 1024×600 còn 7 px ở màn hình chơi. |
+| 5 | Tên người chơi chồng nhau trên bản đồ host | Nhãn tên đặt sau cùng, ưu tiên bản thân rồi top 10, bỏ nhãn nếu chồng lên nhãn đã đặt; người đang offline không có nhãn. |
+| 6 | Tên dài trên bục vinh danh xuống dòng | Một dòng, cắt bằng dấu "…" khi quá dài. |
+| – | Câu hỏi tự bật lên ngay khi bắt đầu và ngay sau mỗi câu | Thêm "nghỉ một nhịp": 2 giây đầu trận và 1,5 giây sau mỗi câu (sau câu sai tính từ lúc hết đứng im); nhân vật nhấp nháy trong lúc nghỉ. Máy chủ kiểm tra, không chỉ client. |
+| – | Chạm thẻ xanh nhưng ra câu thẻ đỏ | Khi nhiều thẻ chồng lên người chơi, client chọn thẻ đầu danh sách. Giờ chọn thẻ gần nhất. |
+| – | Màn trả lời sai không nhắc lại câu hỏi và đáp án đã chọn | Hiện thêm câu hỏi (kèm nội dung thẻ nếu có) và "Bạn đã chọn". |
+| – | Số người online tụt từ 31/31 xuống 1/31 | Không phải lỗi game: lệnh bot `scripts/bots.ts` có thời lượng cố định, hết giờ thì bot ngắt kết nối. |
+| – | 8 nút chọn nhân vật không có tên (accessibility) | Thêm `aria-label` theo tên nhân vật. |
+
+Số liệu cân bằng sau thay đổi (36 bot, 5 phút, độ chính xác giả định 85/70/55%): nearest-any 3.889 điểm, chỉ thẻ xanh 3.967, chỉ thẻ đỏ 2.633, **đứng yên 2.233 (hạng tốt nhất 19/36)**. Người không di chuyển vẫn nhận được khoảng 57% điểm của người chủ động vì thẻ chạy ngang qua mình, nhưng không lọt top. Giữ nguyên thiết kế này (người chơi ít vận động vẫn được tham gia); chỉ cần biết khi giải thích với lớp.
+
+Kiểm tra lại: unit test **32/32** (thêm 2 test cho nghỉ nhịp; chỉnh 4 test cũ theo mốc thời gian mới), typecheck và build sạch, giả lập 100 người **31/31**, chạy giao diện thật trên Chrome với 30 bot ở 5 cỡ cửa sổ, và luồng người chơi (đi tới thẻ, giữ phím, trả lời đúng/sai, tạm dừng khi đang xem kết quả). Không có lỗi JavaScript.
+
+Chưa kiểm tra được: điện thoại thật (joystick, Safari iPhone), máy chiếu thật, mạng wifi lớp.
+
+## 0e. Áp dụng kết quả đối chiếu giáo trình lần 3 (10/12/2026)
 
 Nội dung (theo kết quả ChatGPT đối chiếu bản scan giáo trình tr. 71–93):
 

@@ -53,6 +53,7 @@ export function AvatarPicker({ value, onChange }: { value: Look; onChange: (l: L
             key={name}
             role="radio"
             aria-checked={value.avatar === i}
+            aria-label={name}
             className={`picker-tile ${value.avatar === i ? 'on' : ''}`}
             onClick={() => onChange({ ...value, avatar: i })}
           >

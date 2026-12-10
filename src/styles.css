@@ -466,20 +466,27 @@ h4 {
   z-index: 60;
 }
 .paused-overlay {
+  /* a badge, not a curtain: it must never swallow clicks (host buttons) or sit on top of dialogs */
   position: fixed;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  background: rgba(36, 35, 31, 0.55);
+  left: 50%;
+  top: 46%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  background: rgba(36, 35, 31, 0.9);
   color: var(--paper);
+  border: 3px solid var(--gold);
+  padding: 0.25em 0.9em;
   font-family: var(--serif);
   font-weight: 900;
-  font-size: clamp(3rem, 10vw, 8rem);
+  font-size: clamp(2rem, 5vw, 4rem);
   letter-spacing: 0.1em;
-  z-index: 40;
+  white-space: nowrap;
+  z-index: 25;
 }
 .paused-overlay.small {
-  font-size: 2.5rem;
+  top: 30%;
+  font-size: 1.5rem;
+  border-width: 2px;
 }
 
 /* ───────────── rules ───────────── */
@@ -1045,6 +1052,7 @@ h4 {
   width: min(28vw, 340px);
 }
 .pod-names {
+  max-width: 100%;
   text-align: center;
   margin-bottom: 0.6rem;
   animation: card-in 0.6s ease both;
@@ -1061,12 +1069,20 @@ h4 {
 .pod-person {
   display: flex;
   flex-direction: column;
+  min-width: 0;
+  max-width: 100%;
   margin-bottom: 0.4rem;
 }
 .pod-name {
   font-family: var(--serif);
   font-weight: 900;
   font-size: clamp(1.3rem, 2.6vw, 2.5rem);
+  /* long names shrink to an ellipsis instead of wrapping into the score line */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+  line-height: 1.25;
 }
 .pod-1 .pod-name {
   font-size: clamp(1.6rem, 3.4vw, 3.2rem);
@@ -1767,6 +1783,15 @@ body.is-player {
   position: relative;
   z-index: 1;
 }
+.result-card .asked {
+  font-size: 0.95rem;
+  line-height: 1.4;
+  margin: 0.2rem 0 0.5rem;
+  color: var(--charcoal);
+}
+.answer-line.mine b {
+  color: var(--red);
+}
 .result-card .why {
   margin: 0;
   font-weight: 600;
@@ -1879,6 +1904,8 @@ body.is-player {
 .play-stage {
   display: grid;
   grid-template-columns: 1fr minmax(300px, 23vw);
+  /* the row must not grow with its content, otherwise a tall sidebar pushes the page past the window */
+  grid-template-rows: minmax(0, 1fr);
   gap: 1rem;
   padding: 1rem 1.4vw 0.6rem;
   height: calc(100vh - 60px);
@@ -2009,7 +2036,10 @@ body.is-player {
   border: 1px solid var(--line);
   border-left: 4px solid var(--red);
   padding: 0.4rem 0.7rem;
-  min-height: 7.2rem;
+  /* takes whatever height is left and clips; the race list and legends keep their size */
+  flex: 0 1 7.2rem;
+  min-height: 0;
+  overflow: hidden;
 }
 .tick {
   margin: 0.15rem 0;
@@ -2558,4 +2588,25 @@ kbd {
 }
 .podium-page .moral {
   margin: 0;
+}
+
+/* ───────────── short host windows (laptop with browser chrome: ~650 px tall) ───────────── */
+@media (max-height: 780px) {
+  .is-host .masthead-title {
+    font-size: clamp(1.6rem, 3.6vw, 3rem);
+  }
+  .arena-lobby .lobby-left .qr {
+    width: min(24vh, 100%);
+  }
+  .lobby-left .room-code {
+    font-size: clamp(2.2rem, 4vw, 3.6rem);
+  }
+  .arena-lobby .map-frame {
+    height: calc(100dvh - 235px);
+    min-height: 260px;
+  }
+  .lobby,
+  .podium-page {
+    gap: 0.6rem;
+  }
 }

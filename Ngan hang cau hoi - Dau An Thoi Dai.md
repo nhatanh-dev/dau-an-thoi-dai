@@ -14,6 +14,7 @@ Nguồn: Bộ GD&ĐT, *Giáo trình Lịch sử Đảng Cộng sản Việt Nam*
 - Trả lời đúng: cộng đủ điểm của màu thẻ, không có thưởng tốc độ. Sai hoặc hết giờ: 0 điểm, đứng im 3 giây, được xem đáp án đúng, lý do sai và mốc thời gian.
 - **Thứ tự rút câu:** câu chưa gặp cùng màu thẻ → câu chưa gặp ở màu khác → câu làm lại (không tính điểm).
 - **Làm lại (ôn tập):** câu đã sai chỉ quay lại khi người chơi đã gặp hết toàn bộ câu chưa làm (mọi màu), và chỉ **một lần**. Lượt làm lại **không cộng điểm, không tính vào số câu đúng, không ảnh hưởng xếp hạng** và không tính vào thống kê "hồ sơ khó nhất" của cả lớp; người chơi chỉ được ghi nhận "đã sửa sai". Câu đã trả lời đúng không bao giờ lặp lại.
+- Nghỉ một nhịp: không lấy được thẻ trong 2 giây đầu trận và 1.5 giây sau khi xong mỗi câu (sau câu sai tính từ lúc hết đứng im).
 - Xếp hạng: tổng điểm → số câu đúng (lượt đầu) → ai đạt mức điểm đó sớm hơn. Nếu vẫn bằng nhau: đồng hạng.
 - Toàn bộ điểm số do máy chủ tính; client chỉ gửi lựa chọn. Đáp án đúng, giải thích, lý do sai, **mốc thời gian** và nguồn chỉ được gửi xuống **sau khi** người chơi trả lời (mốc thời gian như "Tương đồng", "1936 · Kiên định" có thể gợi ý đáp án nên không hiển thị trước).
 - Vật thể trên bản đồ (không ảnh hưởng trực tiếp tới điểm): mật thám làm chậm 2.5 giây, vết mực che thẻ 3 giây, truyền đơn tăng tốc 4 giây.

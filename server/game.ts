@@ -83,6 +83,8 @@ export interface Player {
   attempts: Record<string, { correct: boolean; tries: number }>;
   ask?: Ask;
   stunUntilG: number;
+  /** no new card can be taken before this game time (breathing room after a question) */
+  graceUntilG: number;
   slowUntilG: number;
   blindUntilG: number;
   boostUntilG: number;
@@ -304,6 +306,7 @@ export class Room {
       lastScoreG: 0,
       attempts: {},
       stunUntilG: 0,
+      graceUntilG: 0,
       slowUntilG: 0,
       blindUntilG: 0,
       boostUntilG: 0,
@@ -680,6 +683,7 @@ export class Room {
     if (p.ask) throw new GameError('Bạn đang trả lời một câu hỏi.');
     const g = this.gameTime(now);
     if (g < p.stunUntilG) throw new GameError('Bạn đang bị theo dõi, chờ chút!');
+    if (g < RULES.startGraceMs || g < (p.graceUntilG ?? 0)) throw new GameError('Nghỉ một nhịp, chưa săn được.');
     const o = typeof orbId === 'number' ? this.orbs.get(orbId) : undefined;
     if (!o) throw new GameError('Thẻ đã có người lấy.');
     if (g < o.t0 + ORB_ARM_MS) throw new GameError('Thẻ chưa xuất hiện hẳn.');
@@ -799,6 +803,7 @@ export class Room {
       p.stunUntilG = g + RULES.stunMs;
     }
     p.ask = undefined;
+    p.graceUntilG = Math.max(g, p.stunUntilG) + RULES.graceAfterAnswerMs;
     this.meDirty.add(p.id);
     this.hostDirty = true;
     return {
@@ -909,6 +914,7 @@ export class Room {
       x: p.x,
       y: p.y,
       stunUntilG: p.stunUntilG,
+      graceUntilG: p.graceUntilG ?? 0,
       slowUntilG: p.slowUntilG,
       blindUntilG: p.blindUntilG,
       boostUntilG: p.boostUntilG,
@@ -948,6 +954,7 @@ export class Room {
       const flags =
         (pl.ask ? 1 : 0) |
         (playing && g < pl.stunUntilG ? 2 : 0) |
+        (playing && g >= pl.stunUntilG && g < (pl.graceUntilG ?? 0) ? 64 : 0) |
         (pl.online > 0 ? 0 : 4) |
         (playing && g < pl.slowUntilG ? 8 : 0) |
         (playing && g < pl.blindUntilG ? 16 : 0) |

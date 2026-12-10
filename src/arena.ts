@@ -657,12 +657,15 @@ export function drawArena(ctx: CanvasRenderingContext2D, wPx: number, hPx: numbe
   // players
   const players = interpolatedPlayers();
   const nameSize = Math.max(11, 12 / Math.min(1, scale));
+  // labels are placed after all avatars, most important first, and skipped when they would overlap one already placed
+  const labelQueue: { pose: PlayerPose; label: string; rank: number }[] = [];
   const drawPlayer = (idx: number, pose: PlayerPose, isSelf: boolean) => {
     const entry = store.roster.get(idx);
     if (!entry) return;
     const color = PLAYER_COLORS[entry.color % PLAYER_COLORS.length];
     ctx.save();
-    ctx.globalAlpha = pose.flags & 4 ? 0.35 : 1;
+    // 4 = offline (faded), 64 = breathing room after a question (pulsing)
+    ctx.globalAlpha = pose.flags & 4 ? 0.35 : pose.flags & 64 ? 0.6 + 0.25 * Math.sin(tSec * 12) : 1;
     const medal = opt.medals?.get(idx);
     if (isSelf) {
       ctx.fillStyle = 'rgba(140,48,46,0.16)';
@@ -686,14 +689,9 @@ export function drawArena(ctx: CanvasRenderingContext2D, wPx: number, hPx: numbe
       ctx.font = '700 13px "Be Vietnam Pro", sans-serif';
       ctx.fillText('…', pose.x + PLAYER_R * 0.5 + 11, pose.y - PLAYER_R * 2.3 + 8);
     }
-    if (opt.showAllNames || isSelf || opt.named?.has(idx) || (opt.named === undefined && players.size <= 24)) {
-      const label = isSelf ? 'Bạn' : entry.name;
-      ctx.font = `600 ${nameSize}px "Be Vietnam Pro", sans-serif`;
-      const tw = ctx.measureText(label).width;
-      ctx.fillStyle = 'rgba(246,237,217,0.85)';
-      ctx.fillRect(pose.x - tw / 2 - 3, pose.y + PLAYER_R + 5, tw + 6, nameSize + 4);
-      ctx.fillStyle = '#24231f';
-      ctx.fillText(label, pose.x, pose.y + PLAYER_R + 7 + nameSize / 2);
+    const offline = (pose.flags & 4) !== 0;
+    if (isSelf || (!offline && (opt.showAllNames || opt.named?.has(idx) || (opt.named === undefined && players.size <= 24)))) {
+      labelQueue.push({ pose, label: isSelf ? 'Bạn' : entry.name, rank: isSelf ? 0 : opt.named?.has(idx) ? 1 : 2 });
     }
     ctx.restore();
   };
@@ -702,6 +700,24 @@ export function drawArena(ctx: CanvasRenderingContext2D, wPx: number, hPx: numbe
     drawPlayer(idx, p, false);
   }
   if (opt.self && opt.selfIdx !== undefined) drawPlayer(opt.selfIdx, opt.self, true);
+  {
+    ctx.font = `600 ${nameSize}px "Be Vietnam Pro", sans-serif`;
+    const placed: [number, number, number, number][] = [];
+    labelQueue.sort((a, b) => a.rank - b.rank);
+    for (const { pose, label, rank } of labelQueue) {
+      const tw = ctx.measureText(label).width;
+      const x0 = pose.x - tw / 2 - 3;
+      const y0 = pose.y + PLAYER_R + 5;
+      const x1 = x0 + tw + 6;
+      const y1 = y0 + nameSize + 4;
+      if (rank > 0 && placed.some(([a, b, c, d]) => x0 < c && x1 > a && y0 < d && y1 > b)) continue;
+      placed.push([x0, y0, x1, y1]);
+      ctx.fillStyle = 'rgba(246,237,217,0.85)';
+      ctx.fillRect(x0, y0, tw + 6, nameSize + 4);
+      ctx.fillStyle = '#24231f';
+      ctx.fillText(label, pose.x, pose.y + PLAYER_R + 7 + nameSize / 2);
+    }
+  }
 
   // patrols on top so they are always visible
   if (playing) {

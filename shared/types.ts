@@ -47,9 +47,13 @@ export const RULES = {
   /** answer time per card colour: green 15 s, gold 20 s, red 25 s */
   questionMsByTier: { 1: 15_000, 2: 20_000, 3: 25_000 } as Record<1 | 2 | 3, number>,
   stunMs: 3000,
+  /** breathing room: no card can be taken during the first seconds of the round ... */
+  startGraceMs: 2000,
+  /** ... nor for this long after a player finishes a question (after any stun) */
+  graceAfterAnswerMs: 1500,
   /**
-   * A question answered wrong may come back once, only after the player has seen every other
-   * question of that colour. The retry is practice: it never adds leaderboard points.
+   * A question answered wrong may come back once, only after the player has seen every question.
+   * The retry is practice: it never adds leaderboard points.
    */
   retryFactor: 0,
   maxTries: 2,
@@ -202,6 +206,8 @@ export interface MeState {
   x: number;
   y: number;
   stunUntilG: number;
+  /** no new card can be taken before this game time */
+  graceUntilG: number;
   slowUntilG: number;
   blindUntilG: number;
   boostUntilG: number;

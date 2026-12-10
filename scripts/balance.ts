@@ -14,7 +14,7 @@ const PER = Number(process.argv[3] ?? 12);
 const SECONDS = Number(process.argv[4] ?? 120);
 const ACC = { 1: 0.85, 2: 0.7, 3: 0.55 } as const;
 const THINK: Record<1 | 2 | 3, [number, number]> = { 1: [3000, 6000], 2: [5000, 9000], 3: [7000, 12000] };
-const STRATS = ['gần nhất (mọi màu)', 'chỉ săn thẻ đỏ', 'chỉ săn thẻ xanh'] as const;
+const STRATS = ['gần nhất (mọi màu)', 'chỉ săn thẻ đỏ', 'chỉ săn thẻ xanh', 'đứng yên (không di chuyển)'] as const;
 const BANK = new Map(QUESTIONS.map((q) => [q.prompt + '|' + (q.card ?? ''), q]));
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const call = (s: Socket, ev: string, p: unknown): Promise<any> => new Promise((r) => s.timeout(8000).emit(ev, p, (e: unknown, x: unknown) => r(e ? { ok: false } : x)));
@@ -73,16 +73,19 @@ async function run(b: (typeof bots)[number]) {
       }
     }
     if (!best) continue;
-    const tp = orbPos(best, gn + 150);
-    const dx = tp.x - b.x;
-    const dy = tp.y - b.y;
-    const d = Math.hypot(dx, dy);
-    const step = PLAYER_SPEED * f * 0.066;
-    if (d > 1) {
-      b.x += (dx / d) * Math.min(step, d);
-      b.y += (dy / d) * Math.min(step, d);
+    if (b.strat !== 3) {
+      // strategy 3 never walks: it only answers cards that happen to drift over it
+      const tp = orbPos(best, gn + 150);
+      const dx = tp.x - b.x;
+      const dy = tp.y - b.y;
+      const d = Math.hypot(dx, dy);
+      const step = PLAYER_SPEED * f * 0.066;
+      if (d > 1) {
+        b.x += (dx / d) * Math.min(step, d);
+        b.y += (dy / d) * Math.min(step, d);
+      }
+      b.s.volatile.emit('mv', [Math.round(b.x), Math.round(b.y)]);
     }
-    b.s.volatile.emit('mv', [Math.round(b.x), Math.round(b.y)]);
     const cp = orbPos(best, g());
     if (Math.hypot(cp.x - b.x, cp.y - b.y) > PLAYER_R + ORB_R[best.tier]) continue;
     const gr = await call(b.s, 'grab', { orbId: best.id, pos: [Math.round(b.x), Math.round(b.y)] });
