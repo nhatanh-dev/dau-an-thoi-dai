@@ -2634,3 +2634,23 @@ kbd {
   background: rgba(0, 0, 0, 0.04);
   font-size: 0.9rem;
 }
+
+/* Names that end in "…" clip at their padding edge. Stacked Vietnamese diacritics (Ỗ, Ẫ, ễ) rise above
+   the line box, so extend the clip box upwards without moving the text or changing the row height. */
+.b-name,
+.me-name,
+.hud-name,
+.r-name {
+  padding-top: 0.3em;
+  margin-top: -0.3em;
+}
+
+.btn-key {
+  margin-left: 0.6em;
+  padding: 0.05em 0.45em;
+  border: 1.5px solid currentColor;
+  border-radius: 4px;
+  font-size: 0.7em;
+  opacity: 0.75;
+  vertical-align: middle;
+}

@@ -23,6 +23,7 @@ Người chơi không cần tài khoản, không cần cài ứng dụng, không
 - **Thẻ mới không mọc sát người chơi:** máy chủ chọn đường đi cho thẻ mới sao cho thẻ không đi qua người chơi đang online trong lúc thẻ còn hiện mờ.
 - **Tên hiển thị:** tối đa 16 ký tự, không trùng nhau trong một phòng. Ô nhập có bộ đếm ký tự.
 - **Sai hoặc hết giờ:** 0 điểm, đứng im 3 giây, được xem đáp án đúng, lý do sai, mốc thời gian và nguồn trang.
+- **Đang xem kết quả thì không lấy thẻ:** khung kết quả che bản đồ, nên khi khung còn mở (và 0,5 giây sau khi đóng) nhân vật không lấy thẻ. Muốn săn tiếp ngay thì bấm "Săn tiếp" (laptop: `Enter` hoặc `Space`), hoặc chạm vào thông báo trả lời đúng. Thẻ vẫn di chuyển, nên thẻ có thể tự trôi vào người đang đứng yên.
 - **Làm lại để ôn:** câu đã sai chỉ quay lại một lần, sau khi người chơi đã gặp hết toàn bộ câu chưa làm. Lượt làm lại **không cộng điểm và không ảnh hưởng xếp hạng**; chỉ ghi nhận "đã sửa sai".
 - **Chống lộ đáp án:** trước khi trả lời, người chơi chỉ thấy câu hỏi và các lựa chọn; mốc thời gian, nguồn và giải thích chỉ hiện sau khi trả lời.
 - **Vật thể trên bản đồ** (giống nhau với mọi người, do máy chủ quyết định):
@@ -36,6 +37,17 @@ Người chơi không cần tài khoản, không cần cài ứng dụng, không
 - **Nhân vật:** chọn khi vào phòng, đổi được trong phòng chờ. Nhân vật chỉ khác ngoại hình, không có lợi thế.
 - **Phòng chờ:** người chơi đi dạo tự do trên bản đồ để tập điều khiển trước khi bắt đầu.
 - **Bản đồ tự nới rộng** khi phòng trên 50 người (tối đa gấp 1,5 lần) để mật độ không quá chật.
+
+## 2a. Âm thanh
+
+Toàn bộ âm thanh được tổng hợp bằng Web Audio trong trình duyệt, không dùng tệp nhạc nên không có vấn đề bản quyền.
+
+| Nơi phát | Âm thanh |
+|---|---|
+| **Máy chiếu** | Nhạc nền theo giai đoạn: phòng chờ (chậm), trong trận (nhịp hành khúc), 60 giây cuối (nhanh hơn, cao hơn), bục vinh danh (giọng trưởng, sau tiếng kèn). Tiếng bíp đếm ngược 3–2–1 và hiệu lệnh bắt đầu, tiếng tích tắc 10 giây cuối, còi báo sự kiện, kèn kết thúc. Nhạc nhỏ lại khi tạm dừng. |
+| **Người chơi** | Tiếng lật thẻ khi chạm thẻ (cao dần theo màu), đúng/sai, tích tắc 5 giây cuối khi trả lời, hiệu ứng mật thám, vết mực, truyền đơn. Điện thoại **không** phát nhạc nền, để cả lớp không ồn. |
+
+Thanh dưới của máy chiếu có hai nút: nốt nhạc (bật/tắt nhạc nền) và loa (bật/tắt mọi âm thanh). Trình duyệt chỉ cho phát âm thanh sau khi người dùng bấm hoặc gõ phím một lần trên trang; nếu mở lại trang quản trò mà chưa nghe nhạc, bấm vào bất kỳ đâu trên trang. Âm lượng chỉnh ở máy tính và loa của phòng.
 
 ## 3. Kiến trúc
 

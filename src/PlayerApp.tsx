@@ -166,6 +166,7 @@ function JoinScreen({ initialCode, notice, onJoined }: { initialCode: string; no
 // ───────────── game ─────────────
 
 const SEND_EVERY_MS = 66;
+const RESULT_CLOSE_GRACE_MS = 500;
 const isTouch = typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches;
 
 function PlayerGame() {
@@ -195,6 +196,16 @@ function PlayerGame() {
   const meRef = useRef<MeState | null>(store.me ?? null);
   const askRef = useRef<AskPayload | null>(null);
   askRef.current = ask;
+  // no card is touched while the result panel is open (it covers the map), nor right after it closes
+  const resultOpen = useRef(false);
+  const resultClosedAt = useRef(0);
+  useEffect(() => {
+    if (result) resultOpen.current = true;
+    else if (resultOpen.current) {
+      resultOpen.current = false;
+      resultClosedAt.current = Date.now();
+    }
+  }, [result]);
 
   // ── socket: personal state + timeout results
   useEffect(() => {
@@ -348,6 +359,7 @@ function PlayerGame() {
       const g = gameNow();
       const stunned = s.phase === 'playing' && g < m.stunUntilG;
       const busy = !!askRef.current;
+      const reading = resultOpen.current || Date.now() - resultClosedAt.current < RESULT_CLOSE_GRACE_MS;
       const canMove = (s.phase === 'lobby' || s.phase === 'briefing' || s.phase === 'countdown' || s.phase === 'playing') && !s.paused && !busy && !stunned;
       const playingNow = s.phase === 'playing';
       const slowed = playingNow && g < m.slowUntilG;
@@ -385,7 +397,7 @@ function PlayerGame() {
       }
 
       // touch detection
-      if (s.phase === 'playing' && !s.paused && canMove && !grabbing.current && !exhausted.current && g >= RULES.startGraceMs && g >= m.graceUntilG) {
+      if (s.phase === 'playing' && !s.paused && canMove && !grabbing.current && !exhausted.current && !reading && g >= RULES.startGraceMs && g >= m.graceUntilG) {
         // touch the NEAREST card (several can overlap the player)
         let target: (typeof store.orbs)[number] | undefined;
         let best = Infinity;
@@ -407,7 +419,7 @@ function PlayerGame() {
             grabbing.current = false;
             if (r.ok && r.ask) {
               askRef.current = r.ask;
-              sfx.stamp();
+              sfx.card(r.ask.tier);
               navigator.vibrate?.(25);
               setResult(null);
               setAsk(r.ask);
@@ -440,7 +452,7 @@ function PlayerGame() {
       const vh = hCss / scale;
       const cx = vw >= W.w ? W.w / 2 : Math.min(W.w - vw / 2, Math.max(vw / 2, p.x));
       const cy = vh >= W.h ? W.h / 2 : Math.min(W.h - vh / 2, Math.max(vh / 2, p.y));
-      const flags = (busy ? 1 : 0) | (stunned ? 2 : 0) | (playingNow && !stunned && !busy && (g < RULES.startGraceMs || g < m.graceUntilG) ? 64 : 0) | (slowed ? 8 : 0) | (blind ? 16 : 0) | (boosted ? 32 : 0);
+      const flags = (busy ? 1 : 0) | (stunned ? 2 : 0) | (playingNow && !stunned && !busy && (reading || g < RULES.startGraceMs || g < m.graceUntilG) ? 64 : 0) | (slowed ? 8 : 0) | (blind ? 16 : 0) | (boosted ? 32 : 0);
       drawArena(ctx, wCss, hCss, { cx, cy, scale }, { selfIdx: m.idx, self: { x: p.x, y: p.y, ...vel, flags }, hideOrbs: !playingNow, blind });
       if (blind) drawInkOverlay(ctx, wCss, hCss, Math.min(1, (m.blindUntilG - g) / 600));
       const mini = miniRef.current;
@@ -484,7 +496,7 @@ function PlayerGame() {
     if (!result) return;
     const g = gameNow();
     // wrong answers stay open longer so the explanation can be read (player can close after the freeze)
-    const ms = result.correct ? 2600 : Math.max(10_000, result.stunUntilG - g + 300);
+    const ms = result.correct ? 2200 : Math.max(10_000, result.stunUntilG - g + 300);
     const id = setTimeout(() => setResult(null), ms);
     return () => clearTimeout(id);
   }, [result]);
@@ -609,6 +621,11 @@ function AskModal({ ask, onAnswer }: { ask: AskPayload; onAnswer: (i: number) =>
   }, [ask, pick]);
   const left = Math.max(0, ask.deadlineG - gameNow());
   const frac = left / ask.limitMs;
+  // soft tick for each of the last five seconds while no answer is chosen
+  const lastSec = chosen === null && left > 0 && left <= 5000 ? Math.ceil(left / 1000) : 0;
+  useEffect(() => {
+    if (lastSec > 0) sfx.tick(lastSec <= 2);
+  }, [lastSec]);
   const tones = ask.type === 'stamp' ? ['red', 'olive', 'gold'] : ask.type === 'stance' ? ['olive', 'gold', 'ink'] : ['red', 'olive', 'gold', 'ink'];
   return (
     <div className="modal-backdrop no-stick">
@@ -652,6 +669,19 @@ function ResultPanel({ result, onClose }: { result: ResultPayload & ResultExtras
     return () => clearInterval(id);
   }, []);
   const stunLeft = Math.max(0, result.stunUntilG - gameNow());
+  const canClose = result.correct || stunLeft <= 0;
+  // laptop: Enter or Space closes the panel (cards cannot be touched while it is open)
+  useEffect(() => {
+    if (!canClose) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [canClose, onClose]);
   if (result.correct) {
     return (
       <div className="result-toast ok no-stick" onClick={onClose}>
@@ -695,7 +725,7 @@ function ResultPanel({ result, onClose }: { result: ResultPayload & ResultExtras
           <p className="pad-status">Đứng lại {Math.ceil(stunLeft / 1000)}s…</p>
         ) : (
           <button className="btn primary big" onClick={onClose}>
-            Săn tiếp ▸
+            Săn tiếp ▸ <span className="key-tip btn-key">Enter</span>
           </button>
         )}
       </div>

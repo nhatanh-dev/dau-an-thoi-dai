@@ -2,8 +2,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import QRCode from 'qrcode';
 import type { HostState, LeaderRow, ReviewItem } from '../shared/types';
 import { RULES } from '../shared/types';
-import { call, fmtClock, load, save, sfx, socket, OPTION_LETTERS } from './lib';
-import { ConnectionBanner, Masthead, MuteButton, StampMark, optionTone } from './components';
+import { call, fmtClock, load, music, save, sfx, socket, OPTION_LETTERS, type MusicMode } from './lib';
+import { ConnectionBanner, Masthead, MusicButton, MuteButton, StampMark, optionTone } from './components';
 import { Guide, GuideIcon } from './Guide';
 import { drawArena, gameNow, store, useStoreVersion, worldNow } from './arena';
 
@@ -209,8 +209,7 @@ function HostStage({ host, session, onNewRoom }: { host: HostState; session: Hos
   const prevPhase = useRef(phase);
   useEffect(() => {
     if (prevPhase.current !== phase) {
-      if (phase === 'countdown') sfx.stamp();
-      if (phase === 'playing') sfx.reveal();
+      if (phase === 'playing' && prevPhase.current === 'countdown') sfx.go();
       if (phase === 'ended' && prevPhase.current === 'playing') sfx.fanfare();
       prevPhase.current = phase;
     }
@@ -250,6 +249,36 @@ function HostStage({ host, session, onNewRoom }: { host: HostState; session: Hos
 
   const g = gameNow();
   const remaining = st?.endG !== undefined ? st.endG - g : RULES.roundMs;
+
+  // ── sound on the projector: background music by phase, 3-2-1 beeps, last-ten-seconds ticks
+  const paused = !!st?.paused;
+  const climax = phase === 'playing' && remaining <= RULES.climaxMs;
+  const musicMode: MusicMode =
+    phase === 'lobby' || phase === 'briefing' ? 'lobby' : phase === 'playing' ? (climax ? 'climax' : 'play') : phase === 'ended' || phase === 'review' ? 'finale' : 'off';
+  useEffect(() => {
+    // the podium track starts after the fanfare
+    music.set(musicMode, musicMode === 'finale' ? 2600 : 0);
+  }, [musicMode]);
+  useEffect(() => music.duck(paused), [paused]);
+  useEffect(() => {
+    // browsers only start audio after a gesture: the first click or key on the projector page unlocks it
+    const unlock = () => sfx.unlock();
+    window.addEventListener('pointerdown', unlock);
+    window.addEventListener('keydown', unlock);
+    return () => {
+      window.removeEventListener('pointerdown', unlock);
+      window.removeEventListener('keydown', unlock);
+      music.set('off');
+    };
+  }, []);
+  const countdownSec = phase === 'countdown' && st?.countdownEndsAt ? Math.ceil((st.countdownEndsAt - Date.now()) / 1000) : 0;
+  useEffect(() => {
+    if (countdownSec > 0) sfx.count();
+  }, [countdownSec]);
+  const finalSec = phase === 'playing' && !paused && remaining > 0 && remaining <= 10_000 ? Math.ceil(remaining / 1000) : 0;
+  useEffect(() => {
+    if (finalSec > 0) sfx.tick(finalSec <= 3);
+  }, [finalSec]);
 
   return (
     <div className={`page stage phase-${phase}`}>
@@ -308,6 +337,7 @@ function HostStage({ host, session, onNewRoom }: { host: HostState; session: Hos
               </button>
             </>
           )}
+          <MusicButton />
           <MuteButton />
           <button
             className="icon-btn"

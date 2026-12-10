@@ -2,7 +2,22 @@
 
 Ngày kiểm thử: 09–10/12/2026. Môi trường: Linux, Node.js 22, Chrome (điều khiển tự động), PostgreSQL 16 (local). Máy chủ và client giả lập chạy trên **cùng một máy**, nên số đo độ trễ không phản ánh mạng thật.
 
-## 0g. Kiểm thử lại bản deploy lần 2 (11/12/2026, lần kiểm thử mới nhất)
+## 0h. Âm thanh, kiểm thử bản deploy lần 3 (11/12/2026, lần kiểm thử mới nhất)
+
+Claude extension chơi lại phòng 740534: giới hạn tên 16 ký tự, host không tràn, thông báo phiên cũ đều đạt.
+
+| Phát hiện | Xử lý |
+|---|---|
+| Câu hỏi bật lên khi nhân vật đứng yên (6 lần trong 2–3 phút), có 2 lần khi khung kết quả vẫn đang mở | Thẻ di chuyển nên có thể trôi vào người đang đứng yên; đó là luật chơi và được giữ nguyên. Lỗi thật là client vẫn lấy thẻ khi khung kết quả còn mở (khung che bản đồ, người chơi không thấy thẻ, và câu mới thay luôn phần giải thích đang đọc). Giờ không lấy thẻ khi khung kết quả còn mở và 0,5 giây sau khi đóng. Thông báo trả lời đúng tự đóng sau 2,2 giây (trước 2,6 giây). "Săn tiếp" đóng được bằng `Enter`/`Space` trên laptop. |
+| Dấu ngã của "Ỗ" bị xén ở tên góc trái màn người chơi và ở dòng hạng 4 trở đi trên bục | Các ô tên có `…` mở rộng vùng cắt lên trên 0,3em mà không đổi vị trí chữ hay chiều cao dòng (`padding-top` + `margin-top` âm). Đã chụp phóng to 3 lần: ô tên người chơi, cột "Cuộc đua về", danh sách hạng 4+. |
+
+**Âm thanh mới** (xem README mục 2a): nhạc nền 4 đoạn trên máy chiếu, đếm ngược, tích tắc 10 giây cuối, tiếng lật thẻ theo màu và tích tắc 5 giây cuối khi trả lời trên máy người chơi, nút bật/tắt nhạc nền riêng.
+
+Kiểm tra âm thanh: thu tín hiệu ra của trang quản trò qua một phiên thật (phòng chờ → đếm ngược → trận → cao trào → tạm dừng → kết thúc → bục) bằng Chrome headless. Chế độ nhạc đổi đúng theo từng giai đoạn; mức nhạc nền khoảng −30 dBFS (RMS), hiệu ứng đỉnh khoảng −5 dBFS, không bị méo; tạm dừng giảm nhạc còn khoảng một nửa; tắt nhạc thì im hẳn sau khoảng 1 giây. Không có lỗi JavaScript. Chưa kiểm tra được: nghe thật trên loa máy chiếu và trên iPhone (Safari chỉ phát sau lần chạm đầu tiên).
+
+Kiểm tra lại: unit test **33/33**, luồng người chơi trên Chrome (khung kết quả đang mở + một thẻ nằm ngay dưới nhân vật: 0 lần lấy thẻ; lấy được sau khi khung đóng).
+
+## 0g. Kiểm thử lại bản deploy lần 2 (11/12/2026)
 
 Claude extension chơi lại trên Render (phòng 558187, 30 bot). Các lỗi ở mục 0f đã được xác nhận là hết: nút host bấm được khi tạm dừng, phím `A`/`D` không chọn đáp án, màn trả lời sai hiện đủ nội dung, câu hỏi không tự bật lúc bắt đầu. Nhóm cũng đã thử trên điện thoại thật và không gặp lỗi.
 

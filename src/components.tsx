@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import type { QuestionType } from '../shared/types';
-import { OPTION_LETTERS, useConnected, useMuted } from './lib';
+import { OPTION_LETTERS, useConnected, useMusicOn, useMuted } from './lib';
 
 export function TimerRing({ ms, totalMs, size = 92, label, calm = false }: { ms: number; totalMs: number; size?: number; label?: string; calm?: boolean }) {
   const r = size / 2 - 6;
@@ -70,6 +70,21 @@ export function MuteButton() {
       ) : (
         <svg viewBox="0 0 24 24" width="20" height="20"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor" /><path d="M16 8.5a5 5 0 010 7M18.5 6a8.5 8.5 0 010 12" stroke="currentColor" strokeWidth="2" fill="none" /></svg>
       )}
+    </button>
+  );
+}
+
+export function MusicButton() {
+  const [on, toggle] = useMusicOn();
+  const label = on ? 'Tắt nhạc nền' : 'Bật nhạc nền';
+  return (
+    <button className={`icon-btn ${on ? '' : 'off'}`} onClick={toggle} aria-label={label} title={label} aria-pressed={on}>
+      <svg viewBox="0 0 24 24" width="20" height="20">
+        <path d="M9 17V6l10-2v11" stroke="currentColor" strokeWidth="2" fill="none" />
+        <circle cx="6.5" cy="17.5" r="2.5" fill="currentColor" />
+        <circle cx="16.5" cy="15.5" r="2.5" fill="currentColor" />
+        {!on && <path d="M3 3l18 18" stroke="currentColor" strokeWidth="2" />}
+      </svg>
     </button>
   );
 }
