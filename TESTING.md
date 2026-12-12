@@ -2,7 +2,7 @@
 
 Ngày kiểm thử: 09–10/12/2026. Môi trường: Linux, Node.js 22, Chrome (điều khiển tự động), PostgreSQL 16 (local). Máy chủ và client giả lập chạy trên **cùng một máy**, nên số đo độ trễ không phản ánh mạng thật.
 
-## MLN131. Tái sử dụng cho môn Chủ nghĩa xã hội khoa học (12/12/2026, nhánh `mln131`)
+## MLN131. Tái sử dụng cho môn Chủ nghĩa xã hội khoa học (12/12/2026)
 
 Chủ đề: *Dân chủ xã hội chủ nghĩa và Nhà nước pháp quyền xã hội chủ nghĩa ở Việt Nam* (Giáo trình CNXHKH, Chương 4, mục III, tr. 149–163). Các mục 0a–0h bên dưới là lịch sử kiểm thử của bản VNR202 và vẫn đúng cho phần luật chơi.
 
@@ -19,7 +19,6 @@ Chủ đề: *Dân chủ xã hội chủ nghĩa và Nhà nước pháp quyền x
 | "Cuộc đua về 1945" | "Bảng xếp hạng · Top N" |
 | "Bẫy lịch sử" (màn xem lại) | "Bẫy kiến thức" |
 | Khẩu hiệu bục vinh danh "Kiên định mục tiêu chiến lược — linh hoạt sách lược đấu tranh." | "Dân giàu, nước mạnh, dân chủ, công bằng, văn minh." (mục tiêu tổng quát, giáo trình tr. 151; câu m03) |
-| `render.yaml`: service `dau-an-thoi-dai` | service `dau-an-thoi-dai-mln131`, deploy từ nhánh `mln131` để bản VNR202 trên `main` không bị ảnh hưởng |
 
 **Câu đóng dấu trên điện thoại.** Ba nhãn nhóm mới dài hơn nhãn năm cũ và xuống hai dòng. Ở 320×568 hộp câu hỏi phải cuộn và dòng "Còn … giây" bị đẩy khỏi màn hình; đã thu nhỏ chữ và khoảng cách của riêng câu đóng dấu trên màn hình hẹp/thấp, ngắt dòng cân. Đo lại: 320×568, 360×640, 375×667, 360×740, 390×844 đều không cuộn, ba nút không tràn chữ.
 
@@ -27,7 +26,7 @@ Chủ đề: *Dân chủ xã hội chủ nghĩa và Nhà nước pháp quyền x
 
 **Kết quả:** `npm run typecheck` sạch; `npm test` **34/34**; `npm run build` thành công; giả lập 100 người **31/31**. Chạy thật trên Chrome: máy chiếu 1366×768 (menu, phòng chờ, giới thiệu, trận, bục vinh danh, 3 hồ sơ khó nhất), người chơi laptop (đi tới thẻ, trả lời đúng/sai, đóng dấu), người chơi điện thoại 5 cỡ màn hình, 14 bot. Không có lỗi JavaScript ở mọi trang.
 
-Chưa kiểm tra được: điện thoại thật, máy chiếu thật, bản deploy MLN131 trên Render (chưa tạo service).
+Bản MLN131 thay bản VNR202 trên `main` và deploy vào service Render cũ (`dau-an-thoi-dai`); bản VNR202 lưu ở nhánh `vnr202`. Chưa kiểm tra được: điện thoại thật, máy chiếu thật.
 
 ## 0h. Âm thanh, kiểm thử bản deploy lần 3 (11/12/2026)
 

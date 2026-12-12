@@ -3,7 +3,7 @@
 Game ôn tập nhiều người chơi sau phần thuyết trình môn MLN131 – Chủ nghĩa xã hội khoa học, chủ đề:
 *Dân chủ xã hội chủ nghĩa và Nhà nước pháp quyền xã hội chủ nghĩa ở Việt Nam* (Chương 4, mục III của giáo trình).
 
-> Game được tái sử dụng từ bản VNR202 (Lịch sử Đảng) trên nhánh `main`. Nhánh `mln131` chỉ thay nội dung câu hỏi và các chữ theo chủ đề; luật chơi, chấm điểm, thời gian, xếp hạng, điều khiển và âm thanh giữ nguyên.
+> Game được tái sử dụng từ bản VNR202 (Lịch sử Đảng), hiện lưu ở nhánh `vnr202`. Bản MLN131 chỉ thay nội dung câu hỏi và các chữ theo chủ đề; luật chơi, chấm điểm, thời gian, xếp hạng, điều khiển và âm thanh giữ nguyên.
 
 Cả lớp vào chung một bản đồ "Phòng Lưu Trữ". Mỗi người chọn một nhân vật (công nhân, nông dân, trí thức, nhà báo, học sinh, tiểu thương, thợ mỏ, phụ nữ; chỉ khác ngoại hình). Các thẻ tư liệu di chuyển liên tục trên bản đồ; người chơi điều khiển nhân vật để chạm vào thẻ, ai chạm trước thì được trả lời câu hỏi trong thẻ đó. Trên bản đồ còn có bóng "tham nhũng" đi tuần, vũng "thiếu minh bạch" và xấp "cải cách hành chính". Máy chiếu hiển thị toàn bộ bản đồ trực tiếp, bảng xếp hạng và dải tin kiểu trang báo. Kết thúc là bục vinh danh và phần xem lại "3 hồ sơ khó nhất".
 
@@ -126,8 +126,6 @@ Khi chạy trên máy, điện thoại chỉ vào được nếu cùng mạng v�
    | Environment | `NODE_VERSION=22`, `HOST_PASSWORD=<mật khẩu tự chọn>` (không bắt buộc) |
 
 3. Mở `https://<tên-service>.onrender.com/host`.
-
-**Chạy song song với bản VNR202.** Trên nhánh `mln131`, `render.yaml` đặt tên service là `dau-an-thoi-dai-mln131` và deploy từ nhánh `mln131`, nên bản VNR202 (nhánh `main`, service `dau-an-thoi-dai`) không bị ảnh hưởng. Tạo service mới bằng **New → Blueprint**, chọn repository và nhánh `mln131`; hoặc **New → Web Service**, chọn nhánh `mln131` và điền như bảng trên. Hai service là hai máy chủ riêng, mã phòng và kết quả không dùng chung.
 
 **Lưu ý về gói Free của Render**
 - Dịch vụ ngủ sau 15 phút không có truy cập; lần mở đầu tiên sau đó mất khoảng 1 phút. Hãy **mở trang `/host` ít nhất 3–5 phút trước khi chơi**.
