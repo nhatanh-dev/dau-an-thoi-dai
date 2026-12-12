@@ -130,13 +130,13 @@ export function Guide({ compact = false, iconSize }: { compact?: boolean; iconSi
         </Tile>
       </Section>
       <Section title="Trên bản đồ">
-        <Tile icon="patrol" title="Mật thám">
+        <Tile icon="patrol" title="Tham nhũng">
           Chạm → chậm lại
         </Tile>
-        <Tile icon="ink" title="Vết mực">
+        <Tile icon="ink" title="Thiếu minh bạch">
           Dính → mất thẻ
         </Tile>
-        <Tile icon="leaflet" title="Truyền đơn">
+        <Tile icon="leaflet" title="Cải cách">
           Nhặt → chạy nhanh
         </Tile>
       </Section>
@@ -145,7 +145,7 @@ export function Guide({ compact = false, iconSize }: { compact?: boolean; iconSi
           Đợt hồ sơ đỏ
         </Tile>
         <Tile big="60s" title="Phút cuối">
-          Cao trào
+          Nước rút
         </Tile>
         <Tile big="#1" title="Xếp hạng">
           Điểm → câu đúng

@@ -624,9 +624,14 @@ export function drawArena(ctx: CanvasRenderingContext2D, wPx: number, hPx: numbe
   }
   ctx.stroke();
   ctx.fillStyle = 'rgba(36,35,31,0.05)';
-  ctx.font = `900 ${Math.round(180 * (W.w / 1600))}px "Playfair Display", serif`;
-  ctx.fillText('1930', W.w * 0.27, W.h * 0.5);
-  ctx.fillText('1939', W.w * 0.73, W.h * 0.5);
+  for (const [word, fx] of [['Dân chủ', 0.27], ['Pháp quyền', 0.73]] as const) {
+    let size = 150 * (W.w / 1600);
+    ctx.font = `900 ${Math.round(size)}px "Playfair Display", serif`;
+    const w = ctx.measureText(word).width;
+    if (w > W.w * 0.42) size *= (W.w * 0.42) / w;
+    ctx.font = `900 ${Math.round(size)}px "Playfair Display", serif`;
+    ctx.fillText(word, W.w * fx, W.h * 0.5);
+  }
   ctx.strokeStyle = '#24231f';
   ctx.lineWidth = 6;
   ctx.strokeRect(-3, -3, W.w + 6, W.h + 6);

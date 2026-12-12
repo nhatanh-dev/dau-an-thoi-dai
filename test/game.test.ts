@@ -59,8 +59,8 @@ test('question bank is well-formed and covers all three tiers', () => {
     assert.equal(new Set(q.options.map((o) => o.text)).size, q.options.length, `${q.id} duplicate option text`);
     assert.ok(q.explanation.length > 20 && q.source.length > 3);
   }
-  assert.equal(QUESTIONS.length, 32);
-  assert.deepEqual(tiers, { 1: 10, 2: 14, 3: 8 });
+  assert.equal(QUESTIONS.length, 38);
+  assert.deepEqual(tiers, { 1: 13, 2: 16, 3: 9 });
   for (const q of QUESTIONS) assert.ok(['direct', 'synthesis', 'cq'].includes(q.basis), `${q.id} basis`);
 });
 
@@ -535,13 +535,15 @@ test('draw order: unseen same colour → unseen other colour → practice retry'
   assert.equal(last.retry, true);
 });
 
-test('question bank after the third textbook check', () => {
+test('MLN131 bank: unique ids, page references inside chương 4 mục III (tr. 149–163)', () => {
   const ids = new Set(QUESTIONS.map((q) => q.id));
-  assert.ok(ids.has('x05') && !ids.has('s02'), 's02 replaced by x05');
+  assert.equal(ids.size, QUESTIONS.length, 'question ids are unique');
   assert.ok(QUESTIONS.every((q) => !q.verify), 'no open verification notes left');
   for (const q of QUESTIONS) {
-    const all = [q.prompt, q.explanation, ...q.options.map((o) => `${o.text} ${o.why ?? ''}`)].join(' ');
-    assert.ok(!/Trotsky|dân chủ sơ bộ/.test(all), `${q.id}: textbook spelling`);
+    const texts = [q.source, ...q.options.map((o) => o.why ?? '')].join(' ');
+    const pages = [...texts.matchAll(/\b(1\d\d)\b/g)].map((m) => Number(m[1]));
+    assert.ok(pages.length > 0, `${q.id}: source has a page number`);
+    for (const p of pages) assert.ok(p >= 149 && p <= 163, `${q.id}: page ${p} outside tr. 149–163`);
   }
 });
 
@@ -618,4 +620,44 @@ test('new cards do not appear on top of an online player', () => {
     }
   }
   assert.equal(tooClose, 0, 'no fresh card within 150 units of a player while it fades in');
+});
+
+test('MLN131: nothing about the answer leaves the server before the player answers (all 38 questions)', () => {
+  const { r, ps, t } = playing(1);
+  const p = ps[0];
+  const allowed = new Set(['token', 'tier', 'points', 'retry', 'type', 'prompt', 'card', 'options', 'deadlineG', 'limitMs']);
+  const seen = new Set<string>();
+  const stampGroups = ['Phát huy dân chủ XHCN', 'Hoàn thiện Nhà nước pháp quyền', 'Cả hai nhóm'];
+  let now = t;
+  for (let i = 0; i < QUESTIONS.length; i++) {
+    const tier = (TIER_OF[QUESTIONS[i].level] ?? 1) as 1 | 2 | 3;
+    const { ask } = grabAny(r, p, now, tier);
+    const q = QUESTION_MAP.get(p.ask!.qid)!;
+    assert.ok(!seen.has(q.id), `${q.id} asked twice before the bank was exhausted`);
+    seen.add(q.id);
+    for (const payload of [ask, r.askPayload(p)!]) {
+      for (const k of Object.keys(payload)) assert.ok(allowed.has(k), `${q.id}: unexpected field "${k}" in the question payload`);
+      const json = JSON.stringify(payload);
+      assert.ok(!json.includes(q.source), `${q.id}: source leaked`);
+      assert.ok(!json.includes(q.explanation), `${q.id}: explanation leaked`);
+      for (const o of q.options) if (o.why) assert.ok(!json.includes(o.why), `${q.id}: a "why" text leaked`);
+      // the label may legitimately be part of the visible text (e.g. "Phát huy dân chủ" inside the option "Phát huy dân chủ XHCN")
+      const visible = [q.prompt, q.card ?? '', ...q.options.map((o) => o.text)].join(' ');
+      if (!visible.includes(q.milestone)) assert.ok(!json.includes(q.milestone), `${q.id}: label "${q.milestone}" leaked`);
+    }
+    // the host screen and the player's own state carry no answer data either
+    const hostJson = JSON.stringify(r.hostState());
+    const meJson = JSON.stringify(r.meState(p));
+    for (const s of [hostJson, meJson]) assert.ok(!s.includes(q.explanation) && !s.includes(q.source), `${q.id}: answer data in a state update`);
+    if (q.type === 'stamp') assert.deepEqual(ask.options, stampGroups, `${q.id}: stamp groups in fixed order`);
+    else assert.deepEqual([...ask.options].sort(), q.options.map((o) => o.text).sort());
+    // answer (correctly) and move past the stun / breathing room
+    const res = r.answer(p.id, ask.token, correctDisplay(r, p), now + 500);
+    assert.equal(res.correct, true);
+    assert.equal(res.milestone, q.milestone, 'the label is revealed after answering');
+    now = Math.max(now + 500, r.gameTime(now) + 0) + RULES.graceAfterAnswerMs + 50;
+    r.tick(now);
+    if (r.phase !== 'playing') break;
+  }
+  assert.equal(seen.size, QUESTIONS.length, 'every question can be drawn once');
 });

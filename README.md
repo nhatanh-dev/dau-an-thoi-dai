@@ -1,9 +1,11 @@
 # Dấu Ấn Thời Đại — Săn Tư Liệu
 
-Game ôn tập nhiều người chơi cho phần thuyết trình VNR202 – Nhóm 2:
-*Phong trào dân chủ 1936–1939 và cao trào cách mạng 1930–1931 có những điểm tương đồng và khác biệt gì?*
+Game ôn tập nhiều người chơi sau phần thuyết trình môn MLN131 – Chủ nghĩa xã hội khoa học, chủ đề:
+*Dân chủ xã hội chủ nghĩa và Nhà nước pháp quyền xã hội chủ nghĩa ở Việt Nam* (Chương 4, mục III của giáo trình).
 
-Cả lớp vào chung một bản đồ "Phòng Lưu Trữ". Mỗi người chọn một nhân vật (công nhân, nông dân, trí thức, nhà báo, học sinh, tiểu thương, thợ mỏ, phụ nữ — các lực lượng xã hội mà hai phong trào tập hợp). Các thẻ tư liệu di chuyển liên tục trên bản đồ; người chơi điều khiển nhân vật để chạm vào thẻ, ai chạm trước thì được trả lời câu hỏi trong thẻ đó. Trên bản đồ còn có mật thám đi tuần, vết mực kiểm duyệt và xấp truyền đơn. Máy chiếu hiển thị toàn bộ bản đồ trực tiếp, cuộc đua điểm số và dải tin kiểu báo thập niên 1930. Kết thúc là bục vinh danh và phần xem lại "3 hồ sơ khó nhất".
+> Game được tái sử dụng từ bản VNR202 (Lịch sử Đảng) trên nhánh `main`. Nhánh `mln131` chỉ thay nội dung câu hỏi và các chữ theo chủ đề; luật chơi, chấm điểm, thời gian, xếp hạng, điều khiển và âm thanh giữ nguyên.
+
+Cả lớp vào chung một bản đồ "Phòng Lưu Trữ". Mỗi người chọn một nhân vật (công nhân, nông dân, trí thức, nhà báo, học sinh, tiểu thương, thợ mỏ, phụ nữ; chỉ khác ngoại hình). Các thẻ tư liệu di chuyển liên tục trên bản đồ; người chơi điều khiển nhân vật để chạm vào thẻ, ai chạm trước thì được trả lời câu hỏi trong thẻ đó. Trên bản đồ còn có bóng "tham nhũng" đi tuần, vũng "thiếu minh bạch" và xấp "cải cách hành chính". Máy chiếu hiển thị toàn bộ bản đồ trực tiếp, bảng xếp hạng và dải tin kiểu trang báo. Kết thúc là bục vinh danh và phần xem lại "3 hồ sơ khó nhất".
 
 ## 1. Hai màn hình
 
@@ -22,16 +24,16 @@ Người chơi không cần tài khoản, không cần cài ứng dụng, không
 - **Nghỉ một nhịp:** không lấy được thẻ trong 2 giây đầu trận, và trong 1,5 giây sau khi xong mỗi câu (với câu sai thì tính sau 3 giây đứng im). Nhân vật nhấp nháy trong lúc nghỉ. Khi nhiều thẻ chồng lên nhau, người chơi lấy thẻ **gần nhất**.
 - **Thẻ mới không mọc sát người chơi:** máy chủ chọn đường đi cho thẻ mới sao cho thẻ không đi qua người chơi đang online trong lúc thẻ còn hiện mờ.
 - **Tên hiển thị:** tối đa 16 ký tự, không trùng nhau trong một phòng. Ô nhập có bộ đếm ký tự.
-- **Sai hoặc hết giờ:** 0 điểm, đứng im 3 giây, được xem đáp án đúng, lý do sai, mốc thời gian và nguồn trang.
+- **Sai hoặc hết giờ:** 0 điểm, đứng im 3 giây, được xem đáp án đúng, lý do sai, nhãn nội dung và nguồn trang.
 - **Đang xem kết quả thì không lấy thẻ:** khung kết quả che bản đồ, nên khi khung còn mở (và 0,5 giây sau khi đóng) nhân vật không lấy thẻ. Muốn săn tiếp ngay thì bấm "Săn tiếp" (laptop: `Enter` hoặc `Space`), hoặc chạm vào thông báo trả lời đúng. Thẻ vẫn di chuyển, nên thẻ có thể tự trôi vào người đang đứng yên.
 - **Làm lại để ôn:** câu đã sai chỉ quay lại một lần, sau khi người chơi đã gặp hết toàn bộ câu chưa làm. Lượt làm lại **không cộng điểm và không ảnh hưởng xếp hạng**; chỉ ghi nhận "đã sửa sai".
-- **Chống lộ đáp án:** trước khi trả lời, người chơi chỉ thấy câu hỏi và các lựa chọn; mốc thời gian, nguồn và giải thích chỉ hiện sau khi trả lời.
+- **Chống lộ đáp án:** trước khi trả lời, người chơi chỉ thấy câu hỏi và các lựa chọn; nhãn nội dung (ví dụ "Đặc điểm thứ năm", "Hoàn thiện NNPQ"), nguồn và giải thích chỉ hiện sau khi trả lời. Máy chủ không gửi các trường này xuống trước (có unit test kiểm tra cả 38 câu).
 - **Vật thể trên bản đồ** (giống nhau với mọi người, do máy chủ quyết định):
-  - *Mật thám đi tuần* — chạm vào thì chậm còn một nửa trong 2,5 giây.
-  - *Vết mực kiểm duyệt* — đi qua thì không thấy thẻ (cả bản đồ nhỏ) trong 3 giây.
-  - *Xấp truyền đơn* — nhặt được thì chạy nhanh hơn 40% trong 4 giây.
+  - *Tham nhũng* (bóng người đi tuần) — chạm vào thì chậm còn một nửa trong 2,5 giây.
+  - *Thiếu minh bạch* (vũng mực) — đi qua thì không thấy thẻ (cả bản đồ nhỏ) trong 3 giây.
+  - *Cải cách hành chính* (xấp giấy) — nhặt được thì chạy nhanh hơn 40% trong 4 giây.
   - Sau khi một hiệu ứng hết, có 1,5 giây miễn nhiễm hiệu ứng đó. Người đang trả lời câu hỏi không bị ảnh hưởng.
-- **Nhịp trận:** phút thứ 2:30 có *Đợt hồ sơ đỏ* (thẻ đỏ xuất hiện hàng loạt); 60 giây cuối là *Cao trào* (thẻ xuất hiện dày gấp rưỡi). Điểm mỗi thẻ không đổi.
+- **Nhịp trận:** phút thứ 2:30 có *Đợt hồ sơ đỏ* (thẻ đỏ xuất hiện hàng loạt); 60 giây cuối là *Nước rút* (thẻ xuất hiện dày gấp rưỡi). Điểm mỗi thẻ không đổi.
 - **Không có va chạm giữa người chơi** (đi xuyên qua nhau) để tránh việc húc phá nhau và bất lợi do trễ mạng.
 - **Vòng chơi 5 phút.** Xếp hạng: điểm → số câu đúng → ai đạt mức điểm đó sớm hơn.
 - **Nhân vật:** chọn khi vào phòng, đổi được trong phòng chờ. Nhân vật chỉ khác ngoại hình, không có lợi thế.
@@ -45,7 +47,7 @@ Toàn bộ âm thanh được tổng hợp bằng Web Audio trong trình duyệt
 | Nơi phát | Âm thanh |
 |---|---|
 | **Máy chiếu** | Nhạc nền theo giai đoạn: phòng chờ (chậm), trong trận (nhịp hành khúc), 60 giây cuối (nhanh hơn, cao hơn), bục vinh danh (giọng trưởng, sau tiếng kèn). Tiếng bíp đếm ngược 3–2–1 và hiệu lệnh bắt đầu, tiếng tích tắc 10 giây cuối, còi báo sự kiện, kèn kết thúc. Nhạc nhỏ lại khi tạm dừng. |
-| **Người chơi** | Tiếng lật thẻ khi chạm thẻ (cao dần theo màu), đúng/sai, tích tắc 5 giây cuối khi trả lời, hiệu ứng mật thám, vết mực, truyền đơn. Điện thoại **không** phát nhạc nền, để cả lớp không ồn. |
+| **Người chơi** | Tiếng lật thẻ khi chạm thẻ (cao dần theo màu), đúng/sai, tích tắc 5 giây cuối khi trả lời, hiệu ứng tham nhũng, thiếu minh bạch, cải cách. Điện thoại **không** phát nhạc nền, để cả lớp không ồn. |
 
 Thanh dưới của máy chiếu có hai nút: nốt nhạc (bật/tắt nhạc nền) và loa (bật/tắt mọi âm thanh). Trình duyệt chỉ cho phát âm thanh sau khi người dùng bấm hoặc gõ phím một lần trên trang; nếu mở lại trang quản trò mà chưa nghe nhạc, bấm vào bất kỳ đâu trên trang. Âm lượng chỉnh ở máy tính và loa của phòng.
 
@@ -58,7 +60,7 @@ Trình duyệt (React + Vite, canvas 2D)  ⇄  Socket.IO  ⇄  Node.js server (E
                                                            └─ lưu dự phòng: PostgreSQL (DATABASE_URL) hoặc file JSON
 ```
 
-- **Máy chủ quyết định mọi thứ có ảnh hưởng tới điểm:** vị trí người chơi (giới hạn tốc độ theo hiệu ứng chậm/nhanh, chống dịch chuyển tức thời), việc chạm thẻ (kiểm tra khoảng cách theo vị trí thẻ do máy chủ tính), ai lấy được thẻ khi hai người chạm cùng lúc, va chạm với mật thám / vết mực / truyền đơn, chọn câu hỏi, chấm đáp án, thời gian 20 giây, thời gian đứng im.
+- **Máy chủ quyết định mọi thứ có ảnh hưởng tới điểm:** vị trí người chơi (giới hạn tốc độ theo hiệu ứng chậm/nhanh, chống dịch chuyển tức thời), việc chạm thẻ (kiểm tra khoảng cách theo vị trí thẻ do máy chủ tính), ai lấy được thẻ khi hai người chạm cùng lúc, va chạm với các vật thể trên bản đồ, chọn câu hỏi, chấm đáp án, thời gian trả lời, thời gian đứng im.
 - **Client không bao giờ nhận đáp án trước khi trả lời.** Câu hỏi gửi xuống chỉ có nội dung và các lựa chọn (đã xáo thứ tự với câu 4 đáp án); đáp án đúng và giải thích chỉ gửi sau khi người đó trả lời.
 - **Chuyển động thẻ là hàm toán học xác định** (`shared/arena.ts`), máy chủ chỉ gửi tham số khi thẻ xuất hiện; vị trí người chơi gửi 10 lần/giây. Nhờ vậy băng thông và CPU thấp.
 - **Kết nối lại:** người chơi lưu mã phiên trong trình duyệt; tải lại trang hoặc mất mạng rồi có lại thì quay về đúng phòng, giữ điểm, và nếu đang trả lời dở thì câu hỏi được mở lại.
@@ -125,6 +127,8 @@ Khi chạy trên máy, điện thoại chỉ vào được nếu cùng mạng v�
 
 3. Mở `https://<tên-service>.onrender.com/host`.
 
+**Chạy song song với bản VNR202.** Trên nhánh `mln131`, `render.yaml` đặt tên service là `dau-an-thoi-dai-mln131` và deploy từ nhánh `mln131`, nên bản VNR202 (nhánh `main`, service `dau-an-thoi-dai`) không bị ảnh hưởng. Tạo service mới bằng **New → Blueprint**, chọn repository và nhánh `mln131`; hoặc **New → Web Service**, chọn nhánh `mln131` và điền như bảng trên. Hai service là hai máy chủ riêng, mã phòng và kết quả không dùng chung.
+
 **Lưu ý về gói Free của Render**
 - Dịch vụ ngủ sau 15 phút không có truy cập; lần mở đầu tiên sau đó mất khoảng 1 phút. Hãy **mở trang `/host` ít nhất 3–5 phút trước khi chơi**.
 - Gói Free có CPU rất nhỏ (một phần nhỏ của một nhân). Khi kiểm thử, máy chủ dùng khoảng 4–5% một nhân CPU cho 100 người chơi; con số này nằm trong khả năng của gói Free nhưng không còn nhiều dư địa. Nếu lớp đông hoặc muốn chắc chắn, có thể nâng tạm lên gói Starter trong buổi thuyết trình rồi hạ lại.
@@ -145,9 +149,9 @@ Khi chạy trên máy, điện thoại chỉ vào được nếu cùng mạng v�
 2. **Phòng chờ** (giống Kahoot): QR, mã phòng, bản đồ có người chơi đi lại. Sinh viên quét QR, nhập tên, chọn nhân vật; trong lúc chờ có thể đi dạo để quen điều khiển. Trên trang tham gia cũng có nút **Cách chơi?**.
 3. Đủ người → bấm **Vào trận** (hoặc `Space`): máy chiếu và mọi điện thoại cùng hiện màn hình **Cách chơi** (chủ yếu là hình, ít chữ). Nhóm giải thích khoảng 30–45 giây. Người đến muộn vẫn vào được; nút **◂ Phòng chờ** để quay lại nếu cần.
 4. Bấm **Bắt đầu săn** (hoặc `Space`): đếm ngược 3 giây, thẻ xuất hiện, vòng chơi 5 phút bắt đầu. Trong lúc chơi, `Space` chỉ có tác dụng **tiếp tục** khi đang tạm dừng (muốn tạm dừng phải bấm nút, tránh chạm nhầm).
-5. Trong lúc chơi, máy chiếu hiển thị bản đồ, Top 8 đua về mốc 1945, dải tin, tỉ lệ đúng của cả lớp và chú thích vật thể. Phút 2:30 có banner *Đợt hồ sơ đỏ*; 60 giây cuối khung bản đồ chuyển sang chế độ *Cao trào*; 10 giây cuối có đếm ngược lớn.
+5. Trong lúc chơi, máy chiếu hiển thị bản đồ, bảng xếp hạng (tối đa Top 8, tùy chiều cao cửa sổ), dải tin, tỉ lệ đúng của cả lớp và chú thích vật thể. Phút 2:30 có banner *Đợt hồ sơ đỏ*; 60 giây cuối khung bản đồ chuyển sang chế độ *Nước rút*; 10 giây cuối có đếm ngược lớn.
 6. Hết giờ: bục vinh danh Top 3 (kết quả chính thức, phòng bị khóa).
-7. Bấm **Hồ sơ khó nhất** để chiếu lần lượt 3 câu cả lớp sai nhiều nhất, kèm phân bố lựa chọn, giải thích và "bẫy lịch sử". Nhóm giảng lại ở bước này. Bấm **Bục vinh danh** để quay lại.
+7. Bấm **Hồ sơ khó nhất** để chiếu lần lượt 3 câu cả lớp sai nhiều nhất, kèm phân bố lựa chọn, giải thích và "bẫy kiến thức". Nhóm giảng lại ở bước này. Bấm **Bục vinh danh** để quay lại.
 8. Bấm **Tải kết quả (CSV)**.
 
 **Xử lý tình huống**
@@ -163,7 +167,7 @@ Nội dung nằm trong `server/questions.ts`. Mỗi câu gồm `prompt`, `option
 
 ```powershell
 npm test        # kiểm tra cấu trúc bộ câu hỏi và luật chơi
-npm run bank    # xuất bản đọc được: "Ngan hang cau hoi - Dau An Thoi Dai.md"
+npm run bank    # xuất bản đọc được: "Ngan hang cau hoi - MLN131.md"
 ```
 
 ## 9. Kiểm thử và chạy thử với người chơi giả
@@ -183,4 +187,6 @@ Kết quả kiểm thử chi tiết: `TESTING.md`.
 
 ## 10. Nguồn nội dung
 
-Bộ Giáo dục và Đào tạo, *Giáo trình Lịch sử Đảng Cộng sản Việt Nam* (dành cho bậc đại học hệ không chuyên lý luận chính trị), NXB Chính trị quốc gia Sự thật, 2021. Số trang trong game là số trang in. Game không dùng hình ảnh tư liệu; phần nhìn được dựng bằng typography, CSS và canvas.
+Bộ Giáo dục và Đào tạo, *Giáo trình Chủ nghĩa xã hội khoa học* (dành cho bậc đại học hệ không chuyên lý luận chính trị), NXB Chính trị quốc gia Sự thật, Hà Nội, 2021, Chương 4, mục III (tr. 149–163). Số trang trong game là số trang in.
+
+Bộ câu hỏi gồm 38 câu: 13 thẻ xanh (nhận biết), 16 thẻ vàng (thông hiểu), 9 thẻ đỏ (vận dụng). Câu "Đóng dấu hồ sơ" yêu cầu xếp một giải pháp vào nhóm *Phát huy dân chủ XHCN*, *Hoàn thiện Nhà nước pháp quyền* hoặc *Cả hai nhóm* (mục 3, tr. 159–163). Game không dùng hình ảnh tư liệu; phần nhìn được dựng bằng typography, CSS và canvas.

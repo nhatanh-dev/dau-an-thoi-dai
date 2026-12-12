@@ -2,7 +2,34 @@
 
 Ngày kiểm thử: 09–10/12/2026. Môi trường: Linux, Node.js 22, Chrome (điều khiển tự động), PostgreSQL 16 (local). Máy chủ và client giả lập chạy trên **cùng một máy**, nên số đo độ trễ không phản ánh mạng thật.
 
-## 0h. Âm thanh, kiểm thử bản deploy lần 3 (11/12/2026, lần kiểm thử mới nhất)
+## MLN131. Tái sử dụng cho môn Chủ nghĩa xã hội khoa học (12/12/2026, nhánh `mln131`)
+
+Chủ đề: *Dân chủ xã hội chủ nghĩa và Nhà nước pháp quyền xã hội chủ nghĩa ở Việt Nam* (Giáo trình CNXHKH, Chương 4, mục III, tr. 149–163). Các mục 0a–0h bên dưới là lịch sử kiểm thử của bản VNR202 và vẫn đúng cho phần luật chơi.
+
+**Bộ câu hỏi.** `mln131-cau-hoi.patch` qua `git apply --check` không lỗi và được áp một lần; `server/questions.ts` sau khi áp trùng từng byte với `questions (1).ts`. 38 câu: 13 xanh, 16 vàng, 9 đỏ; 6 câu đóng dấu với ba nhóm *Phát huy dân chủ XHCN / Hoàn thiện Nhà nước pháp quyền / Cả hai nhóm*. Nội dung học thuật giữ nguyên như bản gửi. `npm run bank` tạo `Ngan hang cau hoi - MLN131.md`, khác bản gửi đúng một dòng (tên vật thể trên bản đồ, xem dưới).
+
+**Chữ trên giao diện** (chỉ đổi chữ, không đổi cơ chế):
+
+| Bản VNR202 | Bản MLN131 |
+|---|---|
+| VNR202 · Nhóm 2 · Lịch sử Đảng; "Săn tư liệu 1930 – 1939" | MLN131 · Chủ nghĩa xã hội khoa học; "Dân chủ XHCN & Nhà nước pháp quyền XHCN" |
+| Chữ chìm "1930" / "1939" trên bản đồ | "Dân chủ" / "Pháp quyền" |
+| Mật thám / Vết mực kiểm duyệt / Xấp truyền đơn | Tham nhũng / Thiếu minh bạch / Cải cách hành chính (cùng hình vẽ, cùng hiệu ứng 2,5 / 3 / 4 giây) |
+| Cao trào (60 giây cuối) | Nước rút |
+| "Cuộc đua về 1945" | "Bảng xếp hạng · Top N" |
+| "Bẫy lịch sử" (màn xem lại) | "Bẫy kiến thức" |
+| Khẩu hiệu bục vinh danh "Kiên định mục tiêu chiến lược — linh hoạt sách lược đấu tranh." | "Dân giàu, nước mạnh, dân chủ, công bằng, văn minh." (mục tiêu tổng quát, giáo trình tr. 151; câu m03) |
+| `render.yaml`: service `dau-an-thoi-dai` | service `dau-an-thoi-dai-mln131`, deploy từ nhánh `mln131` để bản VNR202 trên `main` không bị ảnh hưởng |
+
+**Câu đóng dấu trên điện thoại.** Ba nhãn nhóm mới dài hơn nhãn năm cũ và xuống hai dòng. Ở 320×568 hộp câu hỏi phải cuộn và dòng "Còn … giây" bị đẩy khỏi màn hình; đã thu nhỏ chữ và khoảng cách của riêng câu đóng dấu trên màn hình hẹp/thấp, ngắt dòng cân. Đo lại: 320×568, 360×640, 375×667, 360×740, 390×844 đều không cuộn, ba nút không tràn chữ.
+
+**Chống lộ đáp án.** Unit test mới đi qua cả 38 câu: gói câu hỏi chỉ có các trường token, tier, points, retry, type, prompt, card, options, deadlineG, limitMs; không chứa nguồn, giải thích, lý do sai hay nhãn nội dung; trạng thái gửi cho máy chiếu và cho người chơi trong lúc trả lời cũng không chứa đáp án; nhãn chỉ có trong kết quả sau khi trả lời. Trên trình duyệt, ghi lại mọi gói tin socket người chơi nhận từ lúc chạm thẻ tới lúc trả lời (14 câu, có 4 câu đóng dấu): không có `milestone`, `source`, `explanation`, `why`, `correct`. Câu đóng dấu giữ thứ tự ba nhóm cố định; câu trắc nghiệm vẫn xáo đáp án.
+
+**Kết quả:** `npm run typecheck` sạch; `npm test` **34/34**; `npm run build` thành công; giả lập 100 người **31/31**. Chạy thật trên Chrome: máy chiếu 1366×768 (menu, phòng chờ, giới thiệu, trận, bục vinh danh, 3 hồ sơ khó nhất), người chơi laptop (đi tới thẻ, trả lời đúng/sai, đóng dấu), người chơi điện thoại 5 cỡ màn hình, 14 bot. Không có lỗi JavaScript ở mọi trang.
+
+Chưa kiểm tra được: điện thoại thật, máy chiếu thật, bản deploy MLN131 trên Render (chưa tạo service).
+
+## 0h. Âm thanh, kiểm thử bản deploy lần 3 (11/12/2026)
 
 Claude extension chơi lại phòng 740534: giới hạn tên 16 ký tự, host không tràn, thông báo phiên cũ đều đạt.
 

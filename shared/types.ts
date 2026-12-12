@@ -6,7 +6,7 @@ export type Level = 'NB' | 'TH' | 'VD';
 
 export interface QuestionOption {
   text: string;
-  /** Why this option is wrong (used for feedback and the "Bẫy lịch sử" review). */
+  /** Why this option is wrong (used for feedback and the "Bẫy kiến thức" review). */
   why?: string;
 }
 
@@ -14,7 +14,7 @@ export interface Question {
   id: string;
   type: QuestionType;
   level: Level;
-  /** Short label of the historical milestone, e.g. "9/1930". */
+  /** Short content label, e.g. "Đặc điểm thứ năm" (only revealed after answering). */
   milestone: string;
   prompt: string;
   /** Card text for stamp / stance questions. */
@@ -63,7 +63,7 @@ export const RULES = {
   addTimeMs: 60_000,
   /** "Đợt hồ sơ đỏ": a wave of red cards at this point of the round (game time) */
   redWaveAtMs: 150_000,
-  /** "Cao trào": the last minute spawns more cards */
+  /** "Nước rút": the last minute spawns more cards */
   climaxMs: 60_000,
 } as const;
 
@@ -168,10 +168,10 @@ export interface Orb {
   t0: number;
 }
 
-/** "Mật thám" patrol: moves like a card, touching it slows you down. */
+/** "Tham nhũng" patrol: moves like a card, touching it slows you down. */
 export type Patrol = Omit<Orb, 'tier'>;
 
-/** "Vết mực kiểm duyệt": stepping in it hides the cards on your screen for a while. */
+/** "Thiếu minh bạch" puddle: stepping in it hides the cards on your screen for a while. */
 export interface Puddle {
   id: number;
   x: number;
@@ -181,7 +181,7 @@ export interface Puddle {
   t1: number;
 }
 
-/** "Xấp truyền đơn": pick it up for a short speed boost. */
+/** "Cải cách hành chính": pick it up for a short speed boost. */
 export interface Boost {
   id: number;
   x: number;

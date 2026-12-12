@@ -119,7 +119,7 @@ function JoinScreen({ initialCode, notice, onJoined }: { initialCode: string; no
   return (
     <div className="page paper phone join">
       <ConnectionBanner />
-      <Masthead sub="Săn tư liệu 1930 — 1939" />
+      <Masthead sub="Dân chủ & Nhà nước pháp quyền XHCN" />
       <form className="join-form" onSubmit={submit}>
         <label className="field">
           <span>Mã phòng</span>
@@ -215,16 +215,16 @@ function PlayerGame() {
         if (m.slowUntilG > prev.slowUntilG) {
           sfx.slow();
           navigator.vibrate?.(60);
-          setToast({ text: 'Bị mật thám bám theo — chậm lại!', tone: 'ink' });
+          setToast({ text: 'Vướng tham nhũng — chậm lại!', tone: 'ink' });
         }
         if (m.blindUntilG > prev.blindUntilG) {
           sfx.splat();
           navigator.vibrate?.([30, 40, 30]);
-          setToast({ text: 'Dính mực kiểm duyệt — không thấy thẻ!', tone: 'ink' });
+          setToast({ text: 'Thông tin thiếu minh bạch — không thấy thẻ!', tone: 'ink' });
         }
         if (m.boostUntilG > prev.boostUntilG) {
           sfx.whoosh();
-          setToast({ text: 'Nhặt được truyền đơn — tăng tốc!', tone: 'gold' });
+          setToast({ text: 'Cải cách hành chính — tăng tốc!', tone: 'gold' });
         }
       }
       meRef.current = m;
@@ -756,7 +756,7 @@ function EndScreen({ me, phase }: { me: MeState | null; phase: string }) {
         </div>
         {me?.rank !== undefined && me.rank <= 3 && me.score > 0 && <StampMark text="Vinh danh" tone="red" className="pop big" />}
         <p className="muted">{phase === 'review' ? 'Nhìn lên màn hình lớn: cùng xem lại những hồ sơ khó nhất.' : 'Nhìn lên màn hình lớn để xem bục vinh danh.'}</p>
-        <p className="moral small">Kiên định mục tiêu chiến lược — linh hoạt sách lược đấu tranh.</p>
+        <p className="moral small">Dân giàu, nước mạnh, dân chủ, công bằng, văn minh.</p>
       </div>
     </div>
   );

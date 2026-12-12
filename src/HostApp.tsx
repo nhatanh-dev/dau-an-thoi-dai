@@ -105,10 +105,10 @@ function HostSetup(props: {
       <ConnectionBanner />
       <div>
         <main className="menu-poster">
-          <span className="menu-eyebrow">VNR202 · Nhóm 2 · Lịch sử Đảng</span>
+          <span className="menu-eyebrow">MLN131 · Chủ nghĩa xã hội khoa học</span>
           <div className="menu-rule" />
           <h1 className="menu-title">Dấu Ấn Thời Đại</h1>
-          <p className="menu-sub">Săn tư liệu 1930 – 1939</p>
+          <p className="menu-sub">Dân chủ XHCN & Nhà nước pháp quyền XHCN</p>
           <div className="menu-rule" />
           <div className="menu-deco" aria-hidden>
             <GuideIcon kind="walk" size={60} />
@@ -492,7 +492,7 @@ function PlayingStage({ host, remaining }: { host: HostState; remaining: number 
         <LiveMap medals={medals} showAllNames={host.players.length <= 40} named={named} />
         {st?.phase === 'countdown' && <div className="big-countdown">{countdown > 0 ? countdown : 'Săn!'}</div>}
         {ev && <div className={`event-banner host ${ev.kind}`}>{ev.text}</div>}
-        {climax && !ev && <span className="climax-tag">CAO TRÀO</span>}
+        {climax && !ev && <span className="climax-tag">NƯỚC RÚT</span>}
       </div>
       <aside className="sidebar">
         <div className="side-timer">
@@ -501,8 +501,8 @@ function PlayingStage({ host, remaining }: { host: HostState; remaining: number 
         </div>
         <div className="race">
           <div className="race-head">
-            <span>Cuộc đua về</span>
-            <b>1945</b>
+            <span>Bảng xếp hạng</span>
+            <b>Top {Math.max(top.length, 1)}</b>
           </div>
           <ol>
             {top.map((r) => (
@@ -533,13 +533,13 @@ function PlayingStage({ host, remaining }: { host: HostState; remaining: number 
         </div>
         <div className="legend hz">
           <span>
-            <i className="lg patrol" /> Mật thám: chậm
+            <i className="lg patrol" /> Tham nhũng: chậm
           </span>
           <span>
-            <i className="lg ink" /> Vết mực: che mắt
+            <i className="lg ink" /> Thiếu minh bạch: che mắt
           </span>
           <span>
-            <i className="lg leaflet" /> Truyền đơn: nhanh
+            <i className="lg leaflet" /> Cải cách: nhanh
           </span>
         </div>
       </aside>
@@ -620,7 +620,7 @@ function Podium({ host, session, onNewRoom }: { host: HostState; session: HostSe
           ))}
         </ol>
       )}
-      <p className="moral">Kiên định mục tiêu chiến lược — linh hoạt sách lược đấu tranh.</p>
+      <p className="moral">Dân giàu, nước mạnh, dân chủ, công bằng, văn minh.</p>
     </div>
   );
 }
@@ -674,7 +674,7 @@ function Review({ items, index }: { items: ReviewItem[]; index: number }) {
           </div>
           {it.trap && (
             <div className="note trap">
-              <h4>Bẫy lịch sử</h4>
+              <h4>Bẫy kiến thức</h4>
               <p>
                 <b>{pct(it.trap.count)}%</b> lượt chọn “{it.trap.text}”.
               </p>

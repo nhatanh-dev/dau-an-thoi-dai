@@ -531,8 +531,8 @@ export class Room {
     }
     if (!this.climaxDone && this.endG - g <= RULES.climaxMs) {
       this.climaxDone = true;
-      this.event = { kind: 'climax', text: 'Cao trào! 60 giây cuối — thẻ xuất hiện dày đặc', untilG: g + 5000 };
-      this.pushTicker('CAO TRÀO — 60 giây cuối!', 'red');
+      this.event = { kind: 'climax', text: 'Nước rút! 60 giây cuối — thẻ xuất hiện dày đặc', untilG: g + 5000 };
+      this.pushTicker('NƯỚC RÚT — 60 giây cuối!', 'red');
       this.stateDirty = true;
     }
     if (this.event && g > this.event.untilG) {

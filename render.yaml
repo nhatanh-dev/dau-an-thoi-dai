@@ -1,6 +1,7 @@
 services:
   - type: web
-    name: dau-an-thoi-dai
+    name: dau-an-thoi-dai-mln131
+    branch: mln131 # MLN131 version; the VNR202 version stays on main as its own service
     runtime: node
     plan: free
     region: singapore # closest Render region to Vietnam: lower latency for a realtime game

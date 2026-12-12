@@ -2,7 +2,7 @@
   "name": "dau-an-thoi-dai",
   "version": "1.0.0",
   "private": true,
-  "description": "Dấu Ấn Thời Đại — game ôn tập lớp học, VNR202 Nhóm 2",
+  "description": "Dấu Ấn Thời Đại — game ôn tập lớp học, MLN131: Dân chủ XHCN và Nhà nước pháp quyền XHCN ở Việt Nam",
   "type": "module",
   "engines": {
     "node": ">=20"

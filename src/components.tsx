@@ -33,9 +33,9 @@ export function Masthead({ issue, sub }: { issue?: number; sub?: ReactNode }) {
     <header className="masthead">
       <div className="masthead-rule" />
       <div className="masthead-row">
-        <span className="masthead-side">VNR202 · Nhóm 2</span>
+        <span className="masthead-side">MLN131 · CNXHKH</span>
         <h1 className="masthead-title">Dấu Ấn Thời Đại</h1>
-        <span className="masthead-side right">{issue ? `Số ${issue}` : '1930 — 1939'}</span>
+        <span className="masthead-side right">{issue ? `Số ${issue}` : 'Dân chủ · Pháp quyền'}</span>
       </div>
       <div className="masthead-rule thin" />
       {sub && <div className="masthead-sub">{sub}</div>}
@@ -104,9 +104,9 @@ export function RulesCard({ compact = false }: { compact?: boolean }) {
         <li>Ai chạm trước người đó lấy thẻ. Thời gian trả lời: xanh 15 giây, vàng 20 giây, đỏ 25 giây.</li>
         <li>Sai hoặc hết giờ: 0 điểm, đứng im 3 giây, xem đáp án đúng. Câu sai có thể gặp lại <b>một lần</b> để ôn — không tính điểm.</li>
         <li>
-          Né <b>mật thám</b> (chậm 2,5 giây) và <b>vết mực</b> (không thấy thẻ 3 giây); nhặt <b>truyền đơn</b> để chạy nhanh 4 giây.
+          Né <b>tham nhũng</b> (chậm 2,5 giây) và <b>vũng thiếu minh bạch</b> (không thấy thẻ 3 giây); nhặt <b>cải cách hành chính</b> để chạy nhanh 4 giây.
         </li>
-        <li>Giữa trận có <b>đợt hồ sơ đỏ</b>; 60 giây cuối là <b>cao trào</b>, thẻ xuất hiện dày đặc.</li>
+        <li>Giữa trận có <b>đợt hồ sơ đỏ</b>; 60 giây cuối là <b>nước rút</b>, thẻ xuất hiện dày đặc.</li>
         <li>Bằng điểm: xét số câu đúng, rồi ai đạt mức điểm đó sớm hơn.</li>
       </ul>
     </div>
